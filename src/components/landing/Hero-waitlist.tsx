@@ -35,7 +35,7 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="block bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent"
           >
-            Earn Prizes
+            Earn Crypto
           </motion.span>
         </motion.h1>
         <motion.p
