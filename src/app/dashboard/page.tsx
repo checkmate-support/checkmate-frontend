@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi, UserResponse } from '@/lib/api/auth';
 import { motion } from 'framer-motion';
+import { CreateGameModal } from '@/components/game/CreateGameModal';
 
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<UserResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showCreateGame, setShowCreateGame] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -127,11 +129,14 @@ export default function DashboardPage() {
         >
           <h3 className="text-xl font-bold text-white mb-4">Quick Actions</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button className="px-6 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-              Play Free Game
+            <button
+              onClick={() => setShowCreateGame(true)}
+              className="px-6 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold hover:opacity-90 transition-opacity"
+            >
+              Create New Game
             </button>
             <button className="px-6 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-              Play for Money
+              Join Random Match
             </button>
             <button className="px-6 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
               Deposit Funds
@@ -142,13 +147,19 @@ export default function DashboardPage() {
           </div>
           <div className="mt-4 space-y-1 text-center">
             <p className="text-sm text-gray-500">
-              Game modes coming soon in Module 3
+              Matchmaking coming soon
             </p>
             <p className="text-sm text-gray-500">
               Crypto wallet features coming in Module 4
             </p>
           </div>
         </motion.div>
+
+        {/* Create Game Modal */}
+        <CreateGameModal
+          isOpen={showCreateGame}
+          onClose={() => setShowCreateGame(false)}
+        />
 
         {/* Game History */}
         <motion.div
