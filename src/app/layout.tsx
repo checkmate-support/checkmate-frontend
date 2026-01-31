@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   title: "Checkmate Arena - Play Chess, Earn Crypto",
   description: "Compete in chess games and tournaments with cryptocurrency prizes. Play against AI or challenge players worldwide.",
   keywords: ["chess", "crypto", "blockchain", "gaming", "tournaments", "web3"],
+  icons: {
+    icon: [
+      {
+        url: '/favicon.svg',
+        type: 'image/svg+xml',
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

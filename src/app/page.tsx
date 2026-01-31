@@ -1,16 +1,20 @@
+import { Navbar } from '@/components/landing/Navbar';
 import { Hero } from '@/components/landing/Hero-waitlist';
-//import { Features } from '@/components/landing/Features'; 
-import { HowItWorks } from '@/components/landing/HowItWorks';
-import { FAQ } from '@/components/landing/FAQ';
+import { WinnerMarquee } from '@/components/landing/WinnerMarquee';
+import { ArenaMechanics } from '@/components/landing/ArenaMechanics';
+import { HowToJoin } from '@/components/landing/HowToJoin';
+import { WaitlistSection } from '@/components/landing/WaitlistSection';
 import { Footer } from '@/components/landing/Footer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-black">
-
+    <div className="min-h-screen bg-black-primary">
+      <Navbar />
       <Hero />
-      <HowItWorks />
-      <FAQ />
+      <WinnerMarquee />
+      <ArenaMechanics />
+      <HowToJoin />
+      <WaitlistSection />
       <Footer />
     </div>
   );

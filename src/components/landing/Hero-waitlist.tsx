@@ -1,69 +1,121 @@
 'use client';
 
-import { WaitlistForm } from './WaitlistForm';
-import { AnimatedChessboard } from './AnimatedChessboard';
 import { motion } from 'framer-motion';
-import { ScrollVelocityRow } from '@/components/ui/scroll-based-velocity';
+import { LiveStatsCard } from './LiveStatsCard';
+import Link from 'next/link';
+import Image from 'next/image';
 
 export function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 py-12 overflow-hidden bg-black">
-      <div className="absolute inset-0 z-0">
-        <AnimatedChessboard />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/90"></div>
+    <section className="relative min-h-screen flex items-center px-6 lg:px-12 pt-32 pb-20 overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-black-primary" />
+
+      {/* Content Container */}
+      <div className="relative z-10 max-w-7xl mx-auto w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left Column - Text Content */}
+          <div className="flex flex-col gap-8">
+            {/* Live Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-2 px-6 py-1.5 bg-black-60 border border-white-40 rounded-full w-fit"
+            >
+              <div className="w-5 h-5 relative flex items-center justify-center">
+                <div className="absolute w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <div className="absolute w-2 h-2 bg-green-500 rounded-full animate-ping" />
+              </div>
+              <span className="text-sm font-medium text-white-60">
+                LIVE ALPHA V1.0
+              </span>
+            </motion.div>
+
+            {/* Hero Title */}
+            <div className="space-y-5">
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.6 }}
+                className="text-5xl lg:text-6xl font-semibold tracking-tight"
+              >
+                <div className="text-white-primary">Real Stakes.</div>
+                <div
+                  className="bg-gradient-to-r from-white-primary to-gold-accent bg-clip-text text-transparent"
+                  style={{ WebkitTextFillColor: 'transparent' }}
+                >
+                  Real Skill.
+                </div>
+                <div className="text-white-primary">Real Crypto.</div>
+              </motion.h1>
+            </div>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-lg text-white-80 leading-relaxed max-w-lg"
+            >
+              Compete in chess matches with real stakes. Your entry fee is locked
+              in escrow, and the winner takes the prize pool. Server-validated.
+              Transparent. Trustworthy.
+            </motion.p>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.6 }}
+              className="flex flex-wrap gap-4"
+            >
+              <button className="px-6 py-3 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm">
+                Connect Wallet
+              </button>
+              <Link
+                href="#rules"
+                className="px-6 py-3 bg-black-primary hover:bg-white/5 border border-white-20 text-white-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95"
+              >
+                Check Rules
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Right Column - Chess Pieces Image & Stats */}
+          <div className="relative">
+            {/* Chess Pieces Container */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+              className="relative rounded-xl p-4 pt-4"
+              style={{
+                background:
+                  'radial-gradient(circle at 80% 20%, rgba(33, 31, 46, 1) 0%, rgba(33, 33, 35, 1) 100%)',
+              }}
+            >
+              {/* Chess Pieces Image */}
+              <div className="aspect-square relative rounded-lg overflow-hidden">
+                <Image
+                  src="/chess-pieces.png"
+                  alt="Chess pieces - King, Knight, Bishop, and Rook"
+                  fill
+                  className="object-cover"
+                  priority
+                />
+              </div>
+
+              {/* Live Stats Card Overlay */}
+              <div className="mt-6">
+                <LiveStatsCard />
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </div>
 
-      <div className="absolute top-8 left-0 right-0 z-20 pointer-events-none">
-        <ScrollVelocityRow baseVelocity={3}>
-          <span className="text-white/20 text-xl md:text-2xl font-bold mx-8">
-            CHECKMATE ARENA • CRYPTO CHESS • WIN PRIZES • PLAY & EARN • COMPETE GLOBALLY
-          </span>
-        </ScrollVelocityRow>
-      </div>
-
-      <div className="relative z-10 max-w-2xl mx-auto text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
-          className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight"
-        >
-          <span className="block text-white">Play Chess</span>
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="block bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent"
-          >
-            Earn Crypto
-          </motion.span>
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-lg sm:text-xl text-gray-300 mb-8 leading-relaxed px-4"
-        >
-          Compete against players or AI in real-time chess matches. Win cryptocurrency prizes based on your skill.
-        </motion.p>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mb-6"
-        >
-          <WaitlistForm />
-        </motion.div>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="text-sm text-gray-400"
-        >
-          Join the waitlist for early access
-        </motion.p>
-      </div>
-
+      {/* Scroll Indicator */}
       <motion.div
         animate={{
           y: [0, 10, 0],
@@ -75,7 +127,7 @@ export function Hero() {
         }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
       >
-        <div className="w-6 h-10 border-2 border-white/30 rounded-full flex items-start justify-center p-2">
+        <div className="w-6 h-10 border-2 border-white-20 rounded-full flex items-start justify-center p-2">
           <motion.div
             animate={{
               y: [0, 12, 0],
@@ -85,7 +137,7 @@ export function Hero() {
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-            className="w-1.5 h-1.5 bg-white/60 rounded-full"
+            className="w-1.5 h-1.5 bg-white-60 rounded-full"
           />
         </div>
       </motion.div>

@@ -24,6 +24,12 @@ export default function GamePage() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    if (!userId) {
+      router.push('/login');
+    }
+  }, [userId, router]);
+
   const {
     isConnected,
     gameState,
@@ -33,7 +39,7 @@ export default function GamePage() {
     respondDraw,
   } = useGameSocket({
     gameId,
-    userId,
+    userId: userId || '',
     onGameUpdate: (state) => {
       console.log('Game updated:', state);
     },

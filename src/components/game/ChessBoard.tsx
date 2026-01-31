@@ -43,11 +43,12 @@ export function ChessBoard({
     }
 
     const newSquares: Record<string, any> = {};
+    const currentPiece = chess.get(square);
     moves.forEach((move) => {
+      const targetPiece = chess.get(move.to as Square);
       newSquares[move.to] = {
         background:
-          chess.get(move.to as Square) &&
-          chess.get(move.to as Square).color !== chess.get(square).color
+          targetPiece && currentPiece && targetPiece.color !== currentPiece.color
             ? 'radial-gradient(circle, rgba(0,0,0,.1) 85%, transparent 85%)'
             : 'radial-gradient(circle, rgba(0,0,0,.1) 25%, transparent 25%)',
         borderRadius: '50%',

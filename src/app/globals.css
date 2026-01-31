@@ -1,17 +1,106 @@
 @import "tailwindcss";
 
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
+  /* Brand Colors from Figma Design System */
+  --gold-accent: #f0ae58;
+  --gold-secondary: #ece6c5;
+  --black-primary: #212123;
+  --white-primary: #ececec;
+
+  /* Opacity Variants - White */
+  --white-80: rgba(236, 236, 236, 0.8);
+  --white-60: rgba(236, 236, 236, 0.6);
+  --white-40: rgba(236, 236, 236, 0.4);
+  --white-20: rgba(236, 236, 236, 0.2);
+
+  /* Opacity Variants - Black */
+  --black-80: rgba(33, 33, 35, 0.8);
+  --black-60: rgba(33, 33, 35, 0.6);
+  --black-40: rgba(33, 33, 35, 0.4);
+
+  /* Semantic Colors - Base */
+  --background: var(--black-primary);
+  --foreground: var(--white-primary);
+
+  /* Semantic Colors - shadcn/ui */
+  --card: rgba(33, 31, 46, 1);
+  --card-foreground: var(--white-primary);
+
+  --popover: var(--black-primary);
+  --popover-foreground: var(--white-primary);
+
+  --primary: var(--gold-accent);
+  --primary-foreground: var(--black-primary);
+
+  --secondary: var(--gold-secondary);
+  --secondary-foreground: var(--black-primary);
+
+  --muted: var(--white-60);
+  --muted-foreground: var(--white-60);
+
+  --accent: var(--gold-accent);
+  --accent-foreground: var(--black-primary);
+
+  --destructive: #ef4444;
+  --destructive-foreground: var(--white-primary);
+
+  --border: var(--white-20);
+  --input: rgba(255, 255, 255, 0.05);
+  --ring: var(--gold-accent);
+
+  --radius: 0.5rem;
+
+  /* Chart Colors */
+  --chart-1: #f0ae58;
+  --chart-2: #ececec;
+  --chart-3: #636363;
+  --chart-4: #404040;
+  --chart-5: #212123;
+
+  /* Gradient Colors */
+  --gradient-from: rgba(33, 31, 46, 1);
+  --gradient-to: rgba(33, 33, 35, 1);
 }
 
 @theme inline {
+  /* Tailwind Color Mappings */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --color-gold-accent: var(--gold-accent);
+  --color-gold-secondary: var(--gold-secondary);
+  --color-black-primary: var(--black-primary);
+  --color-white-primary: var(--white-primary);
+  --color-white-80: var(--white-80);
+  --color-white-60: var(--white-60);
+  --color-white-40: var(--white-40);
+  --color-white-20: var(--white-20);
+
+  /* Font Family */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: 'rlig' 1, 'calt' 1;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--black-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--white-20);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--white-40);
 }
