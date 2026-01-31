@@ -7,38 +7,38 @@ import Image from 'next/image';
 
 export function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center px-6 lg:px-12 pt-32 pb-20 overflow-hidden">
+    <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-12 pt-20 sm:pt-24 lg:pt-32 pb-16 sm:pb-20 overflow-hidden">
       {/* Background gradient */}
       <div className="absolute inset-0 bg-black-primary" />
 
       {/* Content Container */}
       <div className="relative z-10 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-16 items-center">
           {/* Left Column - Text Content */}
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-6 sm:gap-8">
             {/* Live Badge */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-6 py-1.5 bg-black-60 border border-white-40 rounded-full w-fit"
+              className="inline-flex items-center gap-2 px-4 sm:px-6 py-1.5 bg-black-60 border border-white-20 rounded-full w-fit"
             >
-              <div className="w-5 h-5 relative flex items-center justify-center">
+              <div className="w-4 h-4 sm:w-5 sm:h-5 relative flex items-center justify-center">
                 <div className="absolute w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                 <div className="absolute w-2 h-2 bg-green-500 rounded-full animate-ping" />
               </div>
-              <span className="text-sm font-medium text-white-60">
+              <span className="text-xs sm:text-sm font-medium text-white-60">
                 LIVE ALPHA V1.0
               </span>
             </motion.div>
 
             {/* Hero Title */}
-            <div className="space-y-5">
+            <div className="space-y-3 sm:space-y-5">
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.6 }}
-                className="text-5xl lg:text-6xl font-semibold tracking-tight"
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight"
               >
                 <div className="text-white-primary">Real Stakes.</div>
                 <div
@@ -56,7 +56,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-lg text-white-80 leading-relaxed max-w-lg"
+              className="text-base sm:text-lg text-white-80 leading-relaxed max-w-lg"
             >
               Compete in chess matches with real stakes. Your entry fee is locked
               in escrow, and the winner takes the prize pool. Server-validated.
@@ -68,14 +68,14 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.6 }}
-              className="flex flex-wrap gap-4"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4"
             >
-              <button className="px-6 py-3 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm">
+              <button className="px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]">
                 Connect Wallet
               </button>
               <Link
                 href="#rules"
-                className="px-6 py-3 bg-black-primary hover:bg-white/5 border border-white-20 text-white-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95"
+                className="px-6 py-3 sm:py-3.5 bg-black-primary hover:bg-white/5 border border-white-20 text-white-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 text-center min-h-[44px] flex items-center justify-center"
               >
                 Check Rules
               </Link>
@@ -83,13 +83,13 @@ export function Hero() {
           </div>
 
           {/* Right Column - Chess Pieces Image & Stats */}
-          <div className="relative">
+          <div className="relative mt-8 lg:mt-0">
             {/* Chess Pieces Container */}
             <motion.div
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2, duration: 0.8 }}
-              className="relative rounded-xl p-4 pt-4"
+              className="relative rounded-xl p-3 sm:p-4"
               style={{
                 background:
                   'radial-gradient(circle at 80% 20%, rgba(33, 31, 46, 1) 0%, rgba(33, 33, 35, 1) 100%)',
@@ -107,7 +107,7 @@ export function Hero() {
               </div>
 
               {/* Live Stats Card Overlay */}
-              <div className="mt-6">
+              <div className="mt-4 sm:mt-6">
                 <LiveStatsCard />
               </div>
             </motion.div>
@@ -125,9 +125,9 @@ export function Hero() {
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-10 hidden sm:block"
       >
-        <div className="w-6 h-10 border-2 border-white-20 rounded-full flex items-start justify-center p-2">
+        <div className="w-5 h-8 sm:w-6 sm:h-10 border-2 border-white-20 rounded-full flex items-start justify-center p-2">
           <motion.div
             animate={{
               y: [0, 12, 0],

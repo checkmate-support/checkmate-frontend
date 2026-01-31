@@ -21,11 +21,11 @@ export function Navbar() {
       transition={{ duration: 0.5 }}
       className="fixed top-0 left-0 right-0 z-50 border-b border-white-20 bg-black-primary/80 backdrop-blur-md"
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        <div className="flex h-20 items-center justify-between">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-12">
+        <div className="flex h-16 sm:h-18 lg:h-20 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <ChessKing className="text-gold-accent" size={36} />
+            <ChessKing className="text-gold-accent w-8 h-8 sm:w-9 sm:h-9" />
           </Link>
 
           {/* Desktop Navigation */}
@@ -35,7 +35,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="px-4 py-2 text-white-primary hover:text-gold-accent transition-colors text-base font-medium rounded-lg hover:bg-white/5"
+                  className="px-4 py-2 text-white-primary hover:text-gold-accent transition-colors text-sm lg:text-base font-medium rounded-lg hover:bg-white/5"
                 >
                   {item.label}
                 </Link>
@@ -45,8 +45,8 @@ export function Navbar() {
 
           {/* Connect Wallet Button (Desktop) */}
           <div className="hidden md:block">
-            <button className="flex items-center gap-2 px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm">
-              <WalletMinimal size={16} />
+            <button className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm">
+              <WalletMinimal className="w-4 h-4" />
               <span>Connect Wallet</span>
             </button>
           </div>
@@ -57,7 +57,7 @@ export function Navbar() {
             className="md:hidden p-2 text-white-primary hover:text-gold-accent transition-colors"
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
@@ -72,19 +72,19 @@ export function Navbar() {
             transition={{ duration: 0.2 }}
             className="md:hidden border-t border-white-20 bg-black-primary/95 backdrop-blur-lg"
           >
-            <div className="px-6 py-4 space-y-3">
+            <div className="px-4 sm:px-6 py-4 space-y-3">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-4 py-3 text-white-primary hover:text-gold-accent hover:bg-white/5 transition-colors text-base font-medium rounded-lg"
+                  className="block px-4 py-3 text-white-primary hover:text-gold-accent hover:bg-white/5 transition-colors text-base font-medium rounded-lg min-h-[44px] flex items-center"
                 >
                   {item.label}
                 </Link>
               ))}
-              <button className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm">
-                <WalletMinimal size={16} />
+              <button className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]">
+                <WalletMinimal className="w-4 h-4" />
                 <span>Connect Wallet</span>
               </button>
             </div>

@@ -8,7 +8,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="py-12 px-6 lg:px-12 bg-black-primary border-t border-white-20">
+    <footer className="py-8 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-12 bg-black-primary border-t border-white-20">
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
@@ -16,31 +16,31 @@ export function Footer() {
         transition={{ duration: 0.6 }}
         className="max-w-7xl mx-auto"
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
           {/* Brand */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-center gap-2">
-              <ChessKing className="text-gold-accent" size={36} />
-              <span className="text-lg font-semibold text-white-primary">
+              <ChessKing className="text-gold-accent w-8 h-8 sm:w-9 sm:h-9" />
+              <span className="text-base sm:text-lg font-semibold text-white-primary">
                 Checkmate Arena
               </span>
             </div>
-            <p className="text-sm text-white-60 max-w-xs">
+            <p className="text-xs sm:text-sm text-white-60 max-w-xs">
               Compete in crypto-enabled chess matches with real stakes.
               Server-validated. Transparent. Trustworthy.
             </p>
           </div>
 
           {/* Links */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-white-primary uppercase tracking-wider">
+          <div className="space-y-3 sm:space-y-4">
+            <h3 className="text-xs sm:text-sm font-semibold text-white-primary uppercase tracking-wider">
               Links
             </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="#how-it-works"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   How It Works
                 </Link>
@@ -48,7 +48,7 @@ export function Footer() {
               <li>
                 <Link
                   href="#rules"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Rules
                 </Link>
@@ -56,7 +56,7 @@ export function Footer() {
               <li>
                 <Link
                   href="#leaderboard"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Leaderboard
                 </Link>
@@ -65,15 +65,15 @@ export function Footer() {
           </div>
 
           {/* Legal */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-white-primary uppercase tracking-wider">
+          <div className="space-y-3 sm:space-y-4">
+            <h3 className="text-xs sm:text-sm font-semibold text-white-primary uppercase tracking-wider">
               Legal
             </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/terms"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Terms of Service
                 </Link>
@@ -81,7 +81,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Privacy Policy
                 </Link>
@@ -89,7 +89,7 @@ export function Footer() {
               <li>
                 <a
                   href="mailto:support@checkmatearena.com"
-                  className="text-sm text-white-60 hover:text-gold-accent transition-colors"
+                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Contact
                 </a>
@@ -99,11 +99,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white-20 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-white-60">
+        <div className="pt-6 sm:pt-8 border-t border-white-20 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+          <p className="text-xs sm:text-sm text-white-60 text-center sm:text-left">
             &copy; {currentYear} Checkmate Arena. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <a
               href="https://twitter.com"
               target="_blank"
@@ -112,7 +112,7 @@ export function Footer() {
               aria-label="Twitter"
             >
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 fill="currentColor"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -128,7 +128,7 @@ export function Footer() {
               aria-label="Discord"
             >
               <svg
-                className="w-5 h-5"
+                className="w-4 h-4 sm:w-5 sm:h-5"
                 fill="currentColor"
                 viewBox="0 0 24 24"
                 aria-hidden="true"

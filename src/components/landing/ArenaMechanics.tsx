@@ -30,26 +30,26 @@ const features = [
 
 export function ArenaMechanics() {
   return (
-    <section className="py-20 px-6 lg:px-12 max-w-7xl mx-auto">
+    <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
       {/* Section Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
-        className="max-w-xl mb-10"
+        className="max-w-xl mb-8 sm:mb-10"
       >
-        <h2 className="text-3xl font-semibold text-white-primary mb-4 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white-primary mb-3 sm:mb-4 tracking-tight">
           The Arena Mechanics
         </h2>
-        <p className="text-base text-white-80">
+        <p className="text-sm sm:text-base text-white-80">
           Built for grandmasters and hustlers alike. Experience the future of
           competitive chess with features designed for trust and speed.
         </p>
       </motion.div>
 
       {/* Feature Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
         {features.map((feature, index) => {
           const Icon = feature.icon;
           return (
@@ -60,20 +60,20 @@ export function ArenaMechanics() {
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.6 }}
               whileHover={{ scale: 1.02 }}
-              className="relative p-5 rounded-xl border border-white-60 overflow-hidden group cursor-pointer transition-all"
+              className="relative p-4 sm:p-5 lg:p-6 rounded-xl border border-white-60 overflow-hidden group cursor-pointer transition-all"
               style={{
                 background:
                   'radial-gradient(circle at 80% 20%, rgba(33, 31, 46, 1) 0%, rgba(33, 33, 35, 1) 100%)',
               }}
             >
               {/* Icon */}
-              <div className="mb-6">
-                <Icon size={24} className="text-gold-accent" />
+              <div className="mb-4 sm:mb-6">
+                <Icon className="w-6 h-6 text-gold-accent" />
               </div>
 
               {/* Content */}
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-white-primary tracking-tight">
+              <div className="space-y-3 sm:space-y-4">
+                <h3 className="text-lg sm:text-xl font-semibold text-white-primary tracking-tight">
                   {feature.title}
                 </h3>
                 <p className="text-sm text-white-60 leading-5">

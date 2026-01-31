@@ -26,14 +26,14 @@ export function WaitlistSection() {
   };
 
   return (
-    <section className="py-20 px-6 lg:px-12">
+    <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-12">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="border border-white-20 rounded-[32px] px-8 lg:px-48 py-20"
+          className="border border-white-20 rounded-2xl sm:rounded-[32px] px-6 sm:px-8 md:px-16 lg:px-32 xl:px-48 py-12 sm:py-16 lg:py-20"
           style={{
             background:
               'radial-gradient(circle at 80% 20%, rgba(33, 31, 46, 1) 0%, rgba(33, 33, 35, 1) 100%)',
@@ -43,11 +43,11 @@ export function WaitlistSection() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center space-y-4"
+              className="text-center space-y-3 sm:space-y-4"
             >
-              <div className="w-16 h-16 mx-auto bg-green-500/10 rounded-full flex items-center justify-center">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto bg-green-500/10 rounded-full flex items-center justify-center">
                 <svg
-                  className="w-8 h-8 text-green-500"
+                  className="w-6 h-6 sm:w-8 sm:h-8 text-green-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -60,21 +60,21 @@ export function WaitlistSection() {
                   />
                 </svg>
               </div>
-              <h3 className="text-2xl font-semibold text-white-primary">
+              <h3 className="text-xl sm:text-2xl font-semibold text-white-primary">
                 You are on the list!
               </h3>
-              <p className="text-base text-white-80">
+              <p className="text-sm sm:text-base text-white-80">
                 We will notify you when we launch. Get ready for the arena!
               </p>
             </motion.div>
           ) : (
-            <div className="space-y-10 text-center">
+            <div className="space-y-6 sm:space-y-8 lg:space-y-10 text-center">
               {/* Header */}
-              <div className="space-y-4">
-                <h2 className="text-3xl font-semibold text-white-primary tracking-tight">
+              <div className="space-y-3 sm:space-y-4">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white-primary tracking-tight">
                   Early Access is Opening Soon
                 </h2>
-                <p className="text-base text-white-80">
+                <p className="text-sm sm:text-base text-white-80">
                   Every match is fair, every transaction is transparent.
                 </p>
               </div>
@@ -85,7 +85,7 @@ export function WaitlistSection() {
                   {/* Email Input */}
                   <div className="relative flex-1">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <Mail size={20} className="text-white-60" />
+                      <Mail className="w-5 h-5 text-white-60" />
                     </div>
                     <input
                       type="email"
@@ -93,7 +93,7 @@ export function WaitlistSection() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
                       required
-                      className="w-full pl-11 pr-3 py-2.5 text-sm bg-input border border-border rounded-lg text-white-primary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-accent transition-all"
+                      className="w-full pl-11 pr-3 py-3 text-sm bg-input border border-border rounded-lg text-white-primary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold-accent transition-all min-h-[44px]"
                     />
                   </div>
 
@@ -103,7 +103,7 @@ export function WaitlistSection() {
                     whileTap={{ scale: 0.98 }}
                     type="submit"
                     disabled={mutation.isPending}
-                    className="px-4 py-2 bg-black-primary hover:bg-white/5 border border-border text-white-primary text-sm font-medium rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                    className="px-5 py-3 bg-black-primary hover:bg-white/5 border border-border text-white-primary text-sm font-medium rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap min-h-[44px]"
                   >
                     {mutation.isPending ? 'Joining...' : 'Join Waitlist'}
                   </motion.button>

@@ -12,13 +12,13 @@ const winnerAnnouncements = [
 
 export function WinnerMarquee() {
   return (
-    <div className="w-full overflow-hidden bg-[#0a0a0a] border-y border-white-20 py-2">
+    <div className="w-full overflow-hidden bg-[#0a0a0a] border-y border-white-20 py-1.5 sm:py-2">
       <ScrollVelocityRow baseVelocity={1}>
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6 sm:gap-8">
           {winnerAnnouncements.map((announcement, index) => (
             <span
               key={index}
-              className="font-mono text-base font-normal whitespace-nowrap"
+              className="font-mono text-sm sm:text-base font-normal whitespace-nowrap"
             >
               <span className="text-gold-accent">{announcement.text}</span>{" "}
               &nbsp;
