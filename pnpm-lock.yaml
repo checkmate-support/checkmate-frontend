@@ -48,7 +48,7 @@ importers:
         specifier: ^1.7.9
         version: 1.13.2
       chess.js:
-        specifier: ^1.0.0-beta.8
+        specifier: ^1.4.0
         version: 1.4.0
       class-variance-authority:
         specifier: ^0.7.1
@@ -75,7 +75,7 @@ importers:
         specifier: 19.2.3
         version: 19.2.3
       react-chessboard:
-        specifier: ^4.7.2
+        specifier: ^4.7.3
         version: 4.7.3(@types/node@20.19.30)(@types/react@19.2.8)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react-dom:
         specifier: 19.2.3
@@ -84,7 +84,7 @@ importers:
         specifier: ^7.54.2
         version: 7.71.1(react@19.2.3)
       socket.io-client:
-        specifier: ^4.8.1
+        specifier: ^4.8.3
         version: 4.8.3(bufferutil@4.1.0)(utf-8-validate@5.0.10)
       tailwind-merge:
         specifier: ^2.6.0
