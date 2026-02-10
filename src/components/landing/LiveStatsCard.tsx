@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { User } from '@/components/icons';
+import { motion } from "framer-motion";
+import { User } from "@/components/icons";
 
 interface LiveStatsCardProps {
   currentPot?: string;
-  activePlayers?: number;
+  activeWaitlist?: number;
 }
 
 export function LiveStatsCard({
-  currentPot = '2,450 USDC',
-  activePlayers = 1204,
+  currentPot = "2,450 USDC",
+  activeWaitlist = 1204,
 }: LiveStatsCardProps) {
   return (
     <motion.div
@@ -20,7 +20,7 @@ export function LiveStatsCard({
       className="backdrop-blur-sm bg-white/5 border border-white-20 rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 shadow-lg"
       style={{
         background:
-          'linear-gradient(135deg, rgba(129, 129, 129, 0.08) 0%, rgba(33, 33, 35, 0.8) 100%)',
+          "linear-gradient(135deg, rgba(129, 129, 129, 0.08) 0%, rgba(33, 33, 35, 0.8) 100%)",
       }}
     >
       <div className="flex flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
@@ -39,13 +39,13 @@ export function LiveStatsCard({
           </div>
         </div>
 
-        {/* Active Players */}
+        {/* Active Waitlist */}
         <div className="flex flex-col gap-1 sm:gap-2 lg:gap-4 text-right flex-1">
           <p className="text-white-60 text-xs sm:text-sm lg:text-base font-semibold tracking-tight uppercase">
-            ACTIVE PLAYERS
+            ACTIVE WAITLIST
           </p>
           <p className="text-white-primary text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight whitespace-nowrap">
-            {activePlayers.toLocaleString()}
+            {activeWaitlist.toLocaleString()}
           </p>
         </div>
       </div>

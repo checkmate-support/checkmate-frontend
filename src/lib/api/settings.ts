@@ -1,0 +1,93 @@
+import { apiClient } from './client';
+
+export interface EntryFeePresetsResponse {
+  entryFeeOptions: number[];
+}
+
+export interface UpdateEntryFeePresetsDto {
+  entryFeeOptions: number[];
+}
+
+export interface PlatformSettings {
+  id: string;
+  platformFeePercentage: string;
+  entryFeeOptions: number[];
+  minDepositAmount: string;
+  minWithdrawalAmount: string;
+  maxWithdrawalAmount: string | null;
+  withdrawalEnabled: boolean;
+  depositEnabled: boolean;
+  matchmakingTimeoutSeconds: number;
+  gameAcceptanceTimeoutSeconds: number;
+  blockchainEnabled: boolean;
+  stripeEnabled: boolean;
+  updatedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateBlockchainFeeResponse {
+  message: string;
+  txHash: string;
+  oldFee: number;
+  newFee: number;
+  gasCost: string;
+  adminId: string;
+}
+
+export interface BlockchainFeeResponse {
+  feeInBasisPoints: number;
+  feeInPercent: number;
+}
+
+export const settingsApi = {
+  /**
+   * Get entry fee preset options (PUBLIC - no auth)
+   */
+  async getEntryFeePresets(): Promise<number[]> {
+    const response = await apiClient.get<EntryFeePresetsResponse>(
+      '/settings/entry-fee-presets',
+    );
+    return response.data.entryFeeOptions;
+  },
+
+  /**
+   * Update entry fee presets (ADMIN only)
+   */
+  async updateEntryFeePresets(data: UpdateEntryFeePresetsDto): Promise<void> {
+    await apiClient.put('/admin/settings/entry-fee-presets', data);
+  },
+
+  /**
+   * Get current blockchain platform fee (ADMIN only)
+   * Reads fee from smart contract
+   */
+  async getBlockchainPlatformFee(): Promise<BlockchainFeeResponse> {
+    const response = await apiClient.get<BlockchainFeeResponse>(
+      '/admin/settings/platform-fee-blockchain',
+    );
+    return response.data;
+  },
+
+  /**
+   * Update blockchain platform fee (ADMIN only)
+   * Calls smart contract to update fee percentage
+   */
+  async updateBlockchainPlatformFee(
+    newFeeInBasisPoints: number,
+  ): Promise<UpdateBlockchainFeeResponse> {
+    const response = await apiClient.put<UpdateBlockchainFeeResponse>(
+      '/admin/settings/platform-fee-blockchain',
+      { newFeeInBasisPoints },
+    );
+    return response.data;
+  },
+
+  /**
+   * Get all platform settings (ADMIN only)
+   */
+  async getPlatformSettings(): Promise<PlatformSettings> {
+    const response = await apiClient.get<PlatformSettings>('/admin/settings');
+    return response.data;
+  },
+};

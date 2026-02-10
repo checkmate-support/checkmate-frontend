@@ -1,11 +1,27 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { LiveStatsCard } from './LiveStatsCard';
+import { LoginModal } from '@/components/auth/LoginModal';
+import { SignupModal } from '@/components/auth/SignupModal';
+import { WalletMinimal } from '@/components/icons';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export function Hero() {
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
+
+  const handleSwitchToSignup = () => {
+    setIsLoginModalOpen(false);
+    setIsSignupModalOpen(true);
+  };
+
+  const handleSwitchToLogin = () => {
+    setIsSignupModalOpen(false);
+    setIsLoginModalOpen(true);
+  };
   return (
     <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-12 pt-20 sm:pt-24 lg:pt-32 pb-16 sm:pb-20 overflow-hidden">
       {/* Background gradient */}
@@ -70,8 +86,12 @@ export function Hero() {
               transition={{ delay: 0.4, duration: 0.6 }}
               className="flex flex-col sm:flex-row gap-3 sm:gap-4"
             >
-              <button className="px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]">
-                Connect Wallet
+              <button
+                onClick={() => setIsLoginModalOpen(true)}
+                className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
+              >
+                <WalletMinimal className="w-4 h-4" />
+                <span>Play Now</span>
               </button>
               <Link
                 href="#rules"
@@ -101,6 +121,7 @@ export function Hero() {
                   src="/chess-pieces.png"
                   alt="Chess pieces - King, Knight, Bishop, and Rook"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                   priority
                 />
@@ -141,6 +162,18 @@ export function Hero() {
           />
         </div>
       </motion.div>
+
+      {/* Auth Modals */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSwitchToSignup={handleSwitchToSignup}
+      />
+      <SignupModal
+        isOpen={isSignupModalOpen}
+        onClose={() => setIsSignupModalOpen(false)}
+        onSwitchToLogin={handleSwitchToLogin}
+      />
     </section>
   );
 }

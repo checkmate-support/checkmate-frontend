@@ -1,61 +1,56 @@
 'use client';
 
-import { AnimatedChessboard } from '../../components/landing/AnimatedChessboard';
 import { motion } from 'framer-motion';
-import { ScrollVelocityRow } from '@/components/ui/scroll-based-velocity';
 import { SignupForm } from '@/components/auth/SignupForm';
+import { ChessKing } from '@/components/icons';
 
 export default function SignupPage() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 py-12 overflow-hidden bg-black">
-      <div className="absolute inset-0 z-0">
-        <AnimatedChessboard />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/90"></div>
-      </div>
-
-      <div className="absolute top-8 left-0 right-0 z-20 pointer-events-none">
-        <ScrollVelocityRow baseVelocity={3}>
-          <span className="text-white/20 text-xl md:text-2xl font-bold mx-8">
-            CHECKMATE ARENA • CRYPTO CHESS • WIN PRIZES • PLAY & EARN • COMPETE GLOBALLY
-          </span>
-        </ScrollVelocityRow>
-      </div>
-
-      <div className="relative z-10 max-w-md mx-auto text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
-          className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight"
+    <section className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-black">
+      {/* Main Content */}
+      <div className="relative z-10 w-full max-w-md mx-auto">
+        {/* Chess Piece Brand Icon */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8 flex justify-center"
         >
-          <span className="block text-white">Join Checkmate Arena</span>
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="block bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent"
-          >
-            Create Account
-          </motion.span>
+          <ChessKing className="w-12 h-12 text-gold-accent" size={48} />
+        </motion.div>
+
+        {/* Title */}
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="text-4xl md:text-5xl font-bold text-white text-center mb-3"
+        >
+          Create <span className="text-gold-accent">an</span> account
         </motion.h1>
+
+        {/* Subtitle */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-lg sm:text-xl text-gray-300 mb-8 leading-relaxed px-4"
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="text-gray-400 text-center mb-8"
         >
-          Create your account and start playing chess for cryptocurrency prizes.
+          Sign up to start competing in chess matches
         </motion.p>
+
+        {/* Form Card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mb-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 md:p-10 shadow-2xl"
         >
           <SignupForm />
         </motion.div>
       </div>
 
+      {/* Scroll Indicator */}
       <motion.div
         animate={{
           y: [0, 10, 0],

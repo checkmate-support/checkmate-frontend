@@ -6,19 +6,35 @@ import { authApi } from '@/lib/api/auth';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
+import { ChessKing } from '@/components/icons';
 
-export function SignupForm() {
+interface SignupFormProps {
+  onSuccess?: () => void;
+  onSwitchToLogin?: () => void;
+}
+
+export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {}) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: () => authApi.register({ email, username, password }),
+    mutationFn: () => authApi.register({
+      email,
+      username,
+      password,
+      inviteCode: inviteCode.trim() || undefined,
+    }),
     onSuccess: (data) => {
       localStorage.setItem('token', data.accessToken);
       router.push('/dashboard');
+      onSuccess?.();
     },
   });
 
@@ -38,65 +54,135 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="max-w-md mx-auto">
       <div className="flex flex-col gap-4">
-        <motion.input
-          whileFocus={{ scale: 1.01 }}
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          required
-          className="w-full px-6 py-4 text-base bg-white/10 backdrop-blur-sm border-2 border-white/20 rounded-2xl text-white placeholder:text-gray-400 focus:outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20 transition-all"
-        />
-        <motion.input
-          whileFocus={{ scale: 1.01 }}
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Username"
-          required
-          minLength={3}
-          maxLength={20}
-          pattern="^[a-zA-Z0-9_-]+$"
-          title="Username can only contain letters, numbers, underscores and hyphens"
-          className="w-full px-6 py-4 text-base bg-white/10 backdrop-blur-sm border-2 border-white/20 rounded-2xl text-white placeholder:text-gray-400 focus:outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20 transition-all"
-        />
-        <motion.input
-          whileFocus={{ scale: 1.01 }}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          required
-          minLength={8}
-          pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$"
-          title="Password must contain at least one uppercase letter, one lowercase letter, and one number"
-          className="w-full px-6 py-4 text-base bg-white/10 backdrop-blur-sm border-2 border-white/20 rounded-2xl text-white placeholder:text-gray-400 focus:outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20 transition-all"
-        />
-        <motion.input
-          whileFocus={{ scale: 1.01 }}
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="Confirm Password"
-          required
-          className="w-full px-6 py-4 text-base bg-white/10 backdrop-blur-sm border-2 border-white/20 rounded-2xl text-white placeholder:text-gray-400 focus:outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20 transition-all"
-        />
+        {/* Username Field */}
+        <div>
+          <label htmlFor="username" className="block text-sm font-medium text-gray-400 mb-1.5">
+            Username
+          </label>
+          <motion.input
+            whileFocus={{ scale: 1.01 }}
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="e.g;ChessMaster"
+            required
+            minLength={3}
+            maxLength={20}
+            pattern="[a-zA-Z0-9_-]+"
+            title="Username can only contain letters, numbers, underscores and hyphens"
+            className="w-full px-6 py-4 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all"
+          />
+        </div>
+
+        {/* Email Field */}
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-400 mb-1.5">
+            Email
+          </label>
+          <motion.input
+            whileFocus={{ scale: 1.01 }}
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            required
+            className="w-full px-6 py-4 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all"
+          />
+        </div>
+
+        {/* Password Field */}
+        <div>
+          <label htmlFor="password" className="block text-sm font-medium text-gray-400 mb-1.5">
+            Password
+          </label>
+          <div className="relative">
+            <motion.input
+              whileFocus={{ scale: 1.01 }}
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 8 characters"
+              required
+              minLength={8}
+              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$"
+              title="Password must contain at least one uppercase letter, one lowercase letter, and one number"
+              className="w-full px-6 py-4 pr-12 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Invite Code Field (Optional) */}
+        <div>
+          <label htmlFor="inviteCode" className="block text-sm font-medium text-gray-400 mb-1.5">
+            Invite Code <span className="text-gray-500">(Optional)</span>
+          </label>
+          <motion.input
+            whileFocus={{ scale: 1.01 }}
+            id="inviteCode"
+            type="text"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+            placeholder="ABCD1"
+            maxLength={5}
+            pattern="[A-Z0-9]{5}"
+            title="Invite code must be exactly 5 alphanumeric characters"
+            className="w-full px-6 py-4 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all uppercase"
+          />
+          <p className="text-xs text-gray-500 mt-1.5">
+            Have an invite code? Get <span className="text-gold-accent font-semibold">5 free games</span> with no platform fees!
+          </p>
+        </div>
+
+        {/* Confirm Password Field */}
+        <div>
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-400 mb-1.5">
+            Confirm Password
+          </label>
+          <div className="relative">
+            <motion.input
+              whileFocus={{ scale: 1.01 }}
+              id="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm your password"
+              required
+              className="w-full px-6 py-4 pr-12 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300 transition-colors"
+              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+            >
+              {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Submit Button */}
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={mutation.isPending}
-          className="relative w-full px-6 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-base rounded-2xl font-semibold overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-shadow"
+          className="relative w-full px-6 py-4 bg-gradient-to-r from-gold-accent to-gold-secondary text-black-primary text-base rounded-lg font-semibold overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 uppercase"
         >
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-purple-500 to-blue-500"
-            initial={{ x: '-100%' }}
-            whileHover={{ x: '100%' }}
-            transition={{ duration: 0.6 }}
-          />
-          <span className="relative z-10">
+          <span>
             {mutation.isPending ? 'Creating account...' : 'Create Account'}
           </span>
+          <ChessKing className="w-5 h-5" size={20} />
         </motion.button>
       </div>
 
@@ -106,27 +192,37 @@ export function SignupForm() {
           animate={{ opacity: 1, y: 0 }}
           className="mt-3 text-red-400 text-sm text-center"
         >
-          {mutation.error instanceof Error ? mutation.error.message : 'Registration failed'}
+          {mutation.error instanceof Error
+            ? mutation.error.message.includes('409') || mutation.error.message.toLowerCase().includes('already')
+              ? 'This email or username is already taken. Please try another.'
+              : mutation.error.message
+            : 'Registration failed. Please try again.'}
         </motion.p>
       )}
 
+      {/* Footer Link */}
       <div className="mt-6 text-center">
         <p className="text-sm text-gray-400">
           Already have an account?{' '}
-          <Link href="/login" className="text-purple-400 hover:text-purple-300 font-medium underline">
-            Login
-          </Link>
+          {onSwitchToLogin ? (
+            <button
+              type="button"
+              onClick={onSwitchToLogin}
+              className="text-gold-accent hover:text-gold-accent/80 font-medium underline"
+            >
+              Sign in
+            </button>
+          ) : (
+            <Link href="/login" className="text-gold-accent hover:text-gold-accent/80 font-medium underline">
+              Sign in
+            </Link>
+          )}
         </p>
       </div>
 
+      {/* Simplified Password Requirements */}
       <div className="mt-4 text-xs text-gray-500 text-center">
-        <p>Password must contain:</p>
-        <ul className="mt-1 space-y-1">
-          <li>At least 8 characters</li>
-          <li>One uppercase letter</li>
-          <li>One lowercase letter</li>
-          <li>One number</li>
-        </ul>
+        <p>Password must contain at least 8 characters</p>
       </div>
     </form>
   );

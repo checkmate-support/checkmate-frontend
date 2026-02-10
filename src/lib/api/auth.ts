@@ -4,6 +4,7 @@ export interface RegisterDto {
   email: string;
   username: string;
   password: string;
+  inviteCode?: string;
 }
 
 export interface LoginDto {
@@ -20,6 +21,8 @@ export interface UserResponse {
   eloRating: number;
   balance: string;
   verified: boolean;
+  role: 'USER' | 'ADMIN';
+  freeGamesRemaining: number;
   createdAt: string;
 }
 

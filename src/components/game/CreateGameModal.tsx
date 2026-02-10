@@ -1,10 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
 import { gameApi, CreateGameDto } from '@/lib/api/game';
 import { useRouter } from 'next/navigation';
+import { useBalance } from '@/hooks/useBalance';
+import { useDeposit } from '@/hooks/useDeposit';
+import { useAccount } from 'wagmi';
+import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -13,11 +17,21 @@ interface CreateGameModalProps {
 
 export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
   const router = useRouter();
+  const { isConnected } = useAccount();
+  const { escrow, wallet, refetchEscrow } = useBalance();
+  const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess } = useDeposit();
+  const { data: entryFeePresets = [3, 10, 15], isLoading: presetsLoading } = useEntryFeePresets();
   const [gameType, setGameType] = useState<'PVP' | 'COMPUTER'>('PVP');
   const [gameMode, setGameMode] = useState<'FREE' | 'PAID'>('FREE');
   const [timeControl, setTimeControl] = useState('5+0');
   const [aiDifficulty, setAiDifficulty] = useState<number>(1200);
-  const [entryFee, setEntryFee] = useState<number>(0);
+  const [entryFee, setEntryFee] = useState<number>(entryFeePresets[0] || 3);
+  const [pendingGameData, setPendingGameData] = useState<CreateGameDto | null>(null);
+
+  // Check if user has sufficient escrow balance
+  const escrowBalanceNum = parseFloat(escrow.usdc || '0');
+  const needsPayment =
+    gameMode === 'PAID' && entryFee > 0 && escrowBalanceNum < entryFee;
 
   const createGameMutation = useMutation({
     mutationFn: async (data: CreateGameDto) => {
@@ -33,10 +47,20 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
     onSuccess: (game) => {
       router.push(`/game/${game.id}`);
       onClose();
+      setPendingGameData(null);
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // CRITICAL: Only create game after deposit is FULLY confirmed and recorded
+  useEffect(() => {
+    if (isDepositSuccess && pendingGameData && depositStep === 'idle') {
+      // Deposit completed successfully (confirmed on-chain + recorded in backend)
+      refetchEscrow(); // Refresh balance
+      createGameMutation.mutate(pendingGameData);
+    }
+  }, [isDepositSuccess, pendingGameData, depositStep, refetchEscrow, createGameMutation]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const data: CreateGameDto = {
@@ -47,7 +71,20 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
       aiDifficulty: gameType === 'COMPUTER' ? aiDifficulty : undefined,
     };
 
-    createGameMutation.mutate(data);
+    // For PAID games, trigger payment first
+    if (needsPayment) {
+      try {
+        setPendingGameData(data); // Store for later
+        await deposit(entryFee.toString());
+        // Game creation will be triggered by useEffect after deposit
+      } catch (error) {
+        console.error('Payment failed:', error);
+        setPendingGameData(null);
+      }
+    } else {
+      // For FREE games or if balance is sufficient, create directly
+      createGameMutation.mutate(data);
+    }
   };
 
   return (
@@ -70,7 +107,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50"
           >
-            <div className="bg-zinc-900 border-2 border-purple-500 rounded-2xl p-6 shadow-2xl">
+            <div className="bg-zinc-900 border-2 border-gold-accent rounded-2xl p-6 shadow-2xl">
               <h2 className="text-2xl font-bold text-white mb-6">Create New Game</h2>
 
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -83,7 +120,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                       onClick={() => setGameType('PVP')}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameType === 'PVP'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-gold-accent text-black-primary'
                           : 'bg-white/10 text-gray-400 hover:bg-white/20'
                       }`}
                     >
@@ -94,7 +131,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                       onClick={() => setGameType('COMPUTER')}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameType === 'COMPUTER'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-gold-accent text-black-primary'
                           : 'bg-white/10 text-gray-400 hover:bg-white/20'
                       }`}
                     >
@@ -110,7 +147,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                     <select
                       value={aiDifficulty}
                       onChange={(e) => setAiDifficulty(Number(e.target.value))}
-                      className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                      className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-gold-accent"
                     >
                       <option value={1200}>Beginner (1200)</option>
                       <option value={1600}>Intermediate (1600)</option>
@@ -129,7 +166,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                       onClick={() => setGameMode('FREE')}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameMode === 'FREE'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-gold-accent text-black-primary'
                           : 'bg-white/10 text-gray-400 hover:bg-white/20'
                       }`}
                     >
@@ -140,7 +177,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                       onClick={() => setGameMode('PAID')}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameMode === 'PAID'
-                          ? 'bg-purple-600 text-white'
+                          ? 'bg-gold-accent text-black-primary'
                           : 'bg-white/10 text-gray-400 hover:bg-white/20'
                       }`}
                     >
@@ -153,15 +190,50 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                 {gameMode === 'PAID' && (
                   <div>
                     <label className="block text-white font-medium mb-2">Entry Fee (USDC)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={entryFee}
-                      onChange={(e) => setEntryFee(Number(e.target.value))}
-                      className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-purple-500"
-                      placeholder="0.00"
-                    />
+
+                    {/* Preset Buttons */}
+                    <div className="grid grid-cols-3 gap-3">
+                      {entryFeePresets.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setEntryFee(preset)}
+                          disabled={presetsLoading}
+                          className={`p-4 rounded-lg font-bold text-lg transition-all ${
+                            entryFee === preset
+                              ? 'bg-gold-accent text-black-primary shadow-lg scale-105'
+                              : 'bg-white/10 text-gray-400 hover:bg-white/20 hover:text-white'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Balance Info */}
+                    <div className="mt-3 flex items-center justify-between text-sm">
+                      <span className="text-white-60">Your Escrow Balance:</span>
+                      <span className="font-semibold text-gold-accent">
+                        {escrow.usdc || '0'} USDC
+                      </span>
+                    </div>
+
+                    {/* Payment Info */}
+                    {needsPayment && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mt-3 p-3 bg-gold-accent/10 border border-gold-accent/30 rounded-lg"
+                      >
+                        <p className="text-gold-accent text-sm font-medium mb-1">
+                          Payment Required
+                        </p>
+                        <p className="text-white-80 text-xs">
+                          You'll need to approve and deposit {entryFee} USDC to escrow to create
+                          this paid game. Click "Pay & Create Game" to continue.
+                        </p>
+                      </motion.div>
+                    )}
                   </div>
                 )}
 
@@ -171,7 +243,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                   <select
                     value={timeControl}
                     onChange={(e) => setTimeControl(e.target.value)}
-                    className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                    className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-gold-accent"
                   >
                     <option value="3+0">3 minutes</option>
                     <option value="5+0">5 minutes</option>
@@ -191,10 +263,18 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                   </button>
                   <button
                     type="submit"
-                    disabled={createGameMutation.isPending}
-                    className="flex-1 px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={createGameMutation.isPending || isDepositPending}
+                    className="flex-1 px-4 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {createGameMutation.isPending ? 'Creating...' : 'Create Game'}
+                    {isDepositPending && depositStep === 'approving' && 'Approving USDC...'}
+                    {isDepositPending && depositStep === 'depositing' && 'Depositing...'}
+                    {isDepositPending && depositStep === 'recording' && 'Recording...'}
+                    {createGameMutation.isPending && 'Creating Game...'}
+                    {!isDepositPending && !createGameMutation.isPending && (
+                      needsPayment
+                        ? `Pay ${entryFee} USDC & Create Game`
+                        : 'Create Game'
+                    )}
                   </button>
                 </div>
 
