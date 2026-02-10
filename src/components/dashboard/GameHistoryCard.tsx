@@ -27,7 +27,7 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
         transition={{ delay: 0.4, duration: 0.6 }}
         className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
       >
-        <h3 className="text-xl font-bold text-white-primary mb-6">Game History</h3>
+        <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="animate-pulse">
@@ -47,12 +47,12 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
         transition={{ delay: 0.4, duration: 0.6 }}
         className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
       >
-        <h3 className="text-xl font-bold text-white-primary mb-6">Game History</h3>
+        <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>
         <div className="text-center py-12">
           <ChessKing className="w-16 h-16 mx-auto text-gold-accent/30 mb-4" size={64} />
           <p className="text-white-60 mb-2">No games played yet</p>
           <p className="text-sm text-white-40">
-            Your game history will appear here after you play your first match
+            Your recent matches will appear here after you complete your first game
           </p>
         </div>
       </motion.div>
@@ -67,7 +67,7 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
       className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
     >
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold text-white-primary">Game History</h3>
+        <h3 className="text-xl font-bold text-white-primary">Recent Matches</h3>
         <Link
           href="/games/history"
           className="text-sm text-gold-accent hover:text-gold-accent/80 font-medium transition-colors"

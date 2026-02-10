@@ -13,9 +13,10 @@ import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
 interface CreateGameModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onRequestWalletConnect?: () => void;
 }
 
-export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
+export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: CreateGameModalProps) {
   const router = useRouter();
   const { isConnected } = useAccount();
   const { escrow, wallet, refetchEscrow } = useBalance();
@@ -27,6 +28,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
   const [aiDifficulty, setAiDifficulty] = useState<number>(1200);
   const [entryFee, setEntryFee] = useState<number>(entryFeePresets[0] || 3);
   const [pendingGameData, setPendingGameData] = useState<CreateGameDto | null>(null);
+  const [showWalletWarning, setShowWalletWarning] = useState(false);
 
   // Check if user has sufficient escrow balance
   const escrowBalanceNum = parseFloat(escrow.usdc || '0');
@@ -59,6 +61,24 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
       createGameMutation.mutate(pendingGameData);
     }
   }, [isDepositSuccess, pendingGameData, depositStep, refetchEscrow, createGameMutation]);
+
+  // Auto-switch to PAID mode after wallet connection
+  useEffect(() => {
+    if (isConnected && showWalletWarning) {
+      setGameMode('PAID');
+      setShowWalletWarning(false);
+    }
+  }, [isConnected, showWalletWarning]);
+
+  // Handle PAID button click - check wallet connection first
+  const handlePaidModeClick = () => {
+    if (!isConnected) {
+      setShowWalletWarning(true);
+      return;
+    }
+    setGameMode('PAID');
+    setShowWalletWarning(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,7 +183,10 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setGameMode('FREE')}
+                      onClick={() => {
+                        setGameMode('FREE');
+                        setShowWalletWarning(false);
+                      }}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameMode === 'FREE'
                           ? 'bg-gold-accent text-black-primary'
@@ -174,7 +197,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setGameMode('PAID')}
+                      onClick={handlePaidModeClick}
                       className={`p-3 rounded-lg font-semibold transition-colors ${
                         gameMode === 'PAID'
                           ? 'bg-gold-accent text-black-primary'
@@ -184,6 +207,29 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
                       Paid
                     </button>
                   </div>
+
+                  {/* Wallet Connection Warning */}
+                  {showWalletWarning && !isConnected && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg"
+                    >
+                      <p className="text-yellow-500 text-sm font-medium mb-2">
+                        Wallet Connection Required
+                      </p>
+                      <p className="text-white-80 text-xs mb-3">
+                        You need to connect your wallet to create paid games with entry fees.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={onRequestWalletConnect}
+                        className="w-full px-4 py-2 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all"
+                      >
+                        Connect Wallet
+                      </button>
+                    </motion.div>
+                  )}
                 </div>
 
                 {/* Entry Fee (only for PAID games) */}

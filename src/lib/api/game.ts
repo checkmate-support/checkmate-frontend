@@ -38,6 +38,13 @@ export interface Player {
   eloRating: number;
 }
 
+export interface GameHistoryResponse {
+  games: GameState[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
 export const gameApi = {
   /**
    * Create a new game
@@ -74,8 +81,10 @@ export const gameApi = {
   /**
    * Get user's game history
    */
-  async getUserGameHistory(): Promise<GameState[]> {
-    const response = await apiClient.get('/games/user/history');
+  async getUserGameHistory(page: number = 1, limit: number = 5): Promise<GameHistoryResponse> {
+    const response = await apiClient.get('/games/user/history', {
+      params: { page, limit },
+    });
     return response.data;
   },
 };

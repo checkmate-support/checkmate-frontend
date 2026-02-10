@@ -1,131 +1,215 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { ChessKing, Swords, WalletMinimal } from '@/components/icons';
+import { ChessKing, Swords } from '@/components/icons';
+import { ArrowDownToLine } from 'lucide-react';
+import { WithdrawModal } from '@/components/wallet/WithdrawModal';
 
 interface HeroCTAProps {
-  isConnected: boolean;
+  username: string;
+  usdcBalance: string;
+  escrowBalance?: string;
+  isConnected?: boolean;
   address?: string;
-  balance?: {
-    eth: string;
-    usdc: string;
-  };
-  escrowBalance?: string; // Escrow contract balance
   onFindGame: () => void;
 }
 
-export function HeroCTA({ isConnected, address, balance, escrowBalance, onFindGame }: HeroCTAProps) {
-  if (!isConnected) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.6 }}
-        className="text-center py-16 px-4"
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="mb-8"
-        >
-          <ChessKing className="w-20 h-20 mx-auto text-gold-accent" size={80} />
-        </motion.div>
-
-        <h2 className="text-3xl sm:text-4xl font-bold text-white-primary mb-4">
-          Ready to <span className="text-gold-accent">Play?</span>
-        </h2>
-
-        <p className="text-white-80 mb-8 max-w-md mx-auto text-sm sm:text-base">
-          Connect your wallet to start playing chess matches with real crypto stakes
-        </p>
-
-        <ConnectButton.Custom>
-          {({ openConnectModal }) => (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={openConnectModal}
-              className="px-8 py-4 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-semibold rounded-lg transition-all inline-flex items-center gap-3 shadow-lg"
-            >
-              <WalletMinimal className="w-5 h-5" />
-              Connect Wallet to Play
-            </motion.button>
-          )}
-        </ConnectButton.Custom>
-      </motion.div>
-    );
-  }
+export function HeroCTA({
+  username,
+  usdcBalance,
+  escrowBalance,
+  isConnected,
+  address,
+  onFindGame,
+}: HeroCTAProps) {
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const escrowBalanceNum = parseFloat(escrowBalance || '0');
+  const hasEscrowBalance = escrowBalanceNum > 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2, duration: 0.6 }}
-      className="relative"
-      style={{
-        background:
-          'radial-gradient(circle at 80% 20%, rgba(240, 174, 88, 0.1) 0%, rgba(33, 33, 35, 1) 100%)',
-      }}
-    >
-      <div className="bg-zinc-900 rounded-2xl p-8 border border-gold-accent/30 shadow-2xl">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-gold-accent/10 text-gold-accent">
-              <ChessKing className="w-10 h-10" size={40} />
-            </div>
-            <div>
-              <p className="text-xs text-white-60 mb-1 uppercase tracking-wide">
-                Your Wallet
-              </p>
-              <h2 className="text-2xl font-bold text-white-primary mb-1">
-                Welcome back!
-              </h2>
-              <p className="text-white-60 text-sm">
-                {address?.slice(0, 6)}...{address?.slice(-4)}
-              </p>
-            </div>
-          </div>
-
-          <div className="text-left sm:text-right">
-            <p className="text-xs text-white-60 mb-2 uppercase tracking-wide">
-              Your Balance
-            </p>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 sm:justify-end">
-                <span className="text-xs text-white-60">Wallet:</span>
-                <span className="text-lg font-bold text-gold-accent">
-                  {balance?.usdc || '0.00'} USDC
-                </span>
-              </div>
-              <div className="flex items-center gap-2 sm:justify-end">
-                <span className="text-xs text-white-60">Escrow:</span>
-                <span className="text-lg font-bold text-green-500">
-                  {escrowBalance || '0.00'} USDC
-                </span>
-              </div>
-              <p className="text-xs text-white-60 sm:text-right">
-                {balance?.eth || '0.00'} ETH
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={onFindGame}
-          className="w-full px-6 py-4 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg"
+    <>
+      {/* Mobile Design (Figma) */}
+      <div className="block md:hidden">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-black border-2 border-[#F0AE58] rounded-xl p-5 w-full max-w-[358px] mx-auto"
+          style={{
+            boxShadow:
+              'inset -8px -4px 4px 0px rgba(0,0,0,0.25), inset 12px 6px 4px 0px rgba(0,0,0,0.25)',
+          }}
         >
-          <Swords className="w-5 h-5" />
-          Find Game
-        </motion.button>
+          {/* Header Row */}
+          <div className="flex items-start gap-1 mb-2">
+            {/* Logo */}
+            <div className="shrink-0">
+              <ChessKing className="w-9 h-9 text-[#F0AE58]" size={36} />
+            </div>
 
-        <p className="text-center text-white-60 text-xs mt-4">
-          Ready for your next match? Click above to join the queue.
-        </p>
+            {/* Welcome Text */}
+            <div className="flex-1 flex flex-col gap-0.5 justify-center">
+              <p className="text-[#666] text-[12px] leading-[16px] font-lato font-normal">
+                YOUR WALLET
+              </p>
+              <p className="text-white text-[18px] leading-[27px] font-lato font-medium">
+                Welcome back!
+              </p>
+            </div>
+
+            {/* Balance Info */}
+            <div className="flex flex-col gap-0.5 items-end">
+              <p className="text-[#666] text-[12px] leading-[16px] font-lato font-normal text-right">
+                Your balance
+              </p>
+              <div className="bg-[#525252] px-2 py-0.5 rounded-full flex items-center gap-1">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="6" cy="6" r="5.375" stroke="#ECECEC" strokeWidth="1.25" />
+                  <path
+                    d="M6 2.5V9.5M8.5 4H5.25C4.83579 4 4.5 4.33579 4.5 4.75C4.5 5.16421 4.83579 5.5 5.25 5.5H6.75C7.16421 5.5 7.5 5.83579 7.5 6.25C7.5 6.66421 7.16421 7 6.75 7H4.5"
+                    stroke="#ECECEC"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="text-[#ECECEC] text-[18px] leading-[27px] font-lato font-medium">
+                  ${usdcBalance}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="space-y-2">
+            {/* Find Game Button */}
+            <button
+              onClick={onFindGame}
+              className="w-full bg-[#ECE6C5] hover:bg-[#ECE6C5]/90 text-[#212123] font-lato font-medium text-[16px] leading-[24px] py-2.5 px-6 rounded-full transition-all min-h-[40px]"
+            >
+              FIND A GAME
+            </button>
+
+            {/* Withdraw Button - Only show if has escrow balance */}
+            {hasEscrowBalance && (
+              <button
+                onClick={() => setShowWithdrawModal(true)}
+                className="w-full bg-[#525252] hover:bg-[#525252]/90 text-[#ECECEC] font-lato font-medium text-[14px] leading-[24px] py-2 px-6 rounded-full transition-all min-h-[36px] flex items-center justify-center gap-2"
+              >
+                <ArrowDownToLine className="w-4 h-4" />
+                WITHDRAW {escrowBalance} USDC
+              </button>
+            )}
+          </div>
+        </motion.div>
       </div>
-    </motion.div>
+
+      {/* Desktop Design (Custom Enhanced) */}
+      <div className="hidden md:block">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.6 }}
+          className="relative"
+          style={{
+            background:
+              'radial-gradient(circle at 80% 20%, rgba(240, 174, 88, 0.1) 0%, rgba(33, 33, 35, 1) 100%)',
+          }}
+        >
+          <div className="bg-zinc-900 rounded-2xl p-8 border border-gold-accent/30 shadow-2xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-6">
+              {/* Left: Logo + Welcome */}
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-xl bg-gold-accent/10 text-gold-accent">
+                  <ChessKing className="w-10 h-10" size={40} />
+                </div>
+                <div>
+                  <p className="text-xs text-white-60 mb-1 uppercase tracking-wide">
+                    Your Wallet
+                  </p>
+                  <h2 className="text-2xl font-bold text-white-primary mb-1">
+                    Welcome back, {username}!
+                  </h2>
+                  {isConnected && address && (
+                    <p className="text-white-60 text-sm">
+                      {address.slice(0, 6)}...{address.slice(-4)}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Right: Balance Info */}
+              <div className="text-left sm:text-right">
+                <p className="text-xs text-white-60 mb-2 uppercase tracking-wide">
+                  Your Balance
+                </p>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 sm:justify-end">
+                    <span className="text-xs text-white-60">Wallet:</span>
+                    <span className="text-lg font-bold text-gold-accent">
+                      {usdcBalance} USDC
+                    </span>
+                  </div>
+                  {escrowBalance && (
+                    <div className="flex items-center gap-2 sm:justify-end">
+                      <span className="text-xs text-white-60">Escrow:</span>
+                      <span className="text-lg font-bold text-green-500">
+                        {escrowBalance} USDC
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-3">
+              {/* Find Game Button */}
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={onFindGame}
+                className="w-full px-6 py-4 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg"
+              >
+                <Swords className="w-5 h-5" />
+                Find Game
+              </motion.button>
+
+              {/* Withdraw Button - Only show if has escrow balance */}
+              {hasEscrowBalance && (
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setShowWithdrawModal(true)}
+                  className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <ArrowDownToLine className="w-5 h-5" />
+                  Withdraw {escrowBalance} USDC from Escrow
+                </motion.button>
+              )}
+            </div>
+
+            <p className="text-center text-white-60 text-xs mt-4">
+              {hasEscrowBalance
+                ? 'Withdraw your winnings or find your next match!'
+                : 'Ready for your next match? Click above to join the queue.'}
+            </p>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Withdraw Modal */}
+      <WithdrawModal
+        open={showWithdrawModal}
+        onClose={() => setShowWithdrawModal(false)}
+        escrowBalance={escrowBalance || '0'}
+      />
+    </>
   );
 }

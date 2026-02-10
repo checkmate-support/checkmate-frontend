@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAccount } from 'wagmi';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { authApi, UserResponse } from '@/lib/api/auth';
 import { useBalance } from '@/hooks/useBalance';
+import { useGameHistory } from '@/hooks/useGameHistory';
+import { transformGameHistory } from '@/lib/utils/gameTransform';
 import { motion } from 'framer-motion';
 import { CreateGameModal } from '@/components/game/CreateGameModal';
 import { HeroCTA } from '@/components/dashboard/HeroCTA';
@@ -16,10 +19,18 @@ import { Swords, Trophy, ChessKing } from '@/components/icons';
 export default function DashboardPage() {
   const router = useRouter();
   const { address, isConnected } = useAccount();
+  const { openConnectModal } = useConnectModal();
   const { backend, escrow, isLoading: balanceLoading } = useBalance();
   const [user, setUser] = useState<UserResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
+  const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5);
+
+  const handleWalletConnect = () => {
+    if (openConnectModal) {
+      openConnectModal();
+    }
+  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -65,14 +76,10 @@ export default function DashboardPage() {
   const draws = 0;
   const winRate = totalGames > 0 ? ((wins / totalGames) * 100).toFixed(1) : '0.0';
 
-  const mockGames: Array<{
-    id: string;
-    opponent: string;
-    result: 'WIN' | 'LOSS' | 'DRAW';
-    date: Date;
-    entryFee: number;
-    prize?: number;
-  }> = [];
+  // Transform game history for dashboard display
+  const recentGames = historyData?.games && user?.id
+    ? transformGameHistory(historyData.games, user.id)
+    : [];
 
   const mockLeaderboard: Array<{
     rank: number;
@@ -152,15 +159,13 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Hero CTA - Conditional based on wallet connection */}
+        {/* Hero CTA - Responsive Mobile (Figma) + Desktop (Custom) */}
         <HeroCTA
+          username={user.username}
+          usdcBalance={backend.usdc || '0.00'}
+          escrowBalance={escrow.usdc}
           isConnected={isConnected}
           address={address}
-          balance={{
-            eth: backend.eth || '0.00',
-            usdc: backend.usdc || '0.00',
-          }}
-          escrowBalance={escrow.usdc}
           onFindGame={() => setShowCreateGame(true)}
         />
 
@@ -191,7 +196,7 @@ export default function DashboardPage() {
 
         {/* Game History & Leaderboard Side by Side */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <GameHistoryCard games={mockGames} loading={false} />
+          <GameHistoryCard games={recentGames} loading={historyLoading} />
           <LeaderboardCard
             players={mockLeaderboard}
             currentUserRank={undefined}
@@ -204,6 +209,7 @@ export default function DashboardPage() {
       <CreateGameModal
         isOpen={showCreateGame}
         onClose={() => setShowCreateGame(false)}
+        onRequestWalletConnect={handleWalletConnect}
       />
     </div>
   );

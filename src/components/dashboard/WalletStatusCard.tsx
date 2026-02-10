@@ -1,10 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useAccount } from 'wagmi';
 import { useBalance } from '@/hooks/useBalance';
 import { Wallet, ChevronDown } from '@/components/icons';
+import { ArrowDownToLine } from 'lucide-react';
+import { WithdrawModal } from '@/components/wallet/WithdrawModal';
 
 interface WalletStatusCardProps {
   onConnect?: () => void;
@@ -12,7 +15,8 @@ interface WalletStatusCardProps {
 
 export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
   const { address, isConnected, chain } = useAccount();
-  const { backend, isLoading } = useBalance();
+  const { backend, escrow, isLoading } = useBalance();
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
 
   if (!isConnected) {
     return (
@@ -96,21 +100,40 @@ export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-xs text-white-60 mb-1">ETH Balance</p>
-            <p className="text-lg font-bold text-white-primary">
-              {backend.eth || '0.00'}
-            </p>
+        <>
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <p className="text-xs text-white-60 mb-1">Database Balance</p>
+              <p className="text-lg font-bold text-white-primary">
+                {backend.usdc || '0.00'} USDC
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-white-60 mb-1">Escrow Balance</p>
+              <p className="text-lg font-bold text-gold-accent">
+                {escrow.usdc || '0.00'} USDC
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-white-60 mb-1">USDC Balance</p>
-            <p className="text-lg font-bold text-gold-accent">
-              {backend.usdc || '0.00'}
-            </p>
-          </div>
-        </div>
+
+          {/* Withdraw Button */}
+          <button
+            onClick={() => setShowWithdrawModal(true)}
+            disabled={!escrow.usdc || parseFloat(escrow.usdc) === 0}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary text-sm font-semibold rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          >
+            <ArrowDownToLine className="w-4 h-4" />
+            Withdraw from Escrow
+          </button>
+        </>
       )}
+
+      {/* Withdraw Modal */}
+      <WithdrawModal
+        open={showWithdrawModal}
+        onClose={() => setShowWithdrawModal(false)}
+        escrowBalance={escrow.usdc || '0'}
+      />
     </motion.div>
   );
 }
