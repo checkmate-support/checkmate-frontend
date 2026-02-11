@@ -4,12 +4,15 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
 import { gameApi, CreateGameDto } from '@/lib/api/game';
+import { matchmakingApi } from '@/lib/api/matchmaking';
 import { useRouter } from 'next/navigation';
 import { useBalance } from '@/hooks/useBalance';
 import { useDeposit } from '@/hooks/useDeposit';
 import { useAccount } from 'wagmi';
 import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
+import { getUserIdFromToken } from '@/lib/auth-utils';
 import { VsPlayerIcon, VsComputerIcon, FreeModeIcon, PaidModeIcon } from '@/components/icons';
+import { MatchmakingQueue } from '@/components/matchmaking/MatchmakingQueue';
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -30,6 +33,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const [entryFee, setEntryFee] = useState<number>(entryFeePresets[0] || 3);
   const [pendingGameData, setPendingGameData] = useState<CreateGameDto | null>(null);
   const [showWalletWarning, setShowWalletWarning] = useState(false);
+  const [showMatchmaking, setShowMatchmaking] = useState(false);
+  const userId = getUserIdFromToken();
 
   // Check if user has sufficient escrow balance
   const escrowBalanceNum = parseFloat(escrow.usdc || '0');
@@ -59,7 +64,25 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
     if (isDepositSuccess && pendingGameData && depositStep === 'idle') {
       // Deposit completed successfully (confirmed on-chain + recorded in backend)
       refetchEscrow(); // Refresh balance
-      createGameMutation.mutate(pendingGameData);
+
+      // For COMPUTER games, create game directly
+      if (pendingGameData.type === 'COMPUTER') {
+        createGameMutation.mutate(pendingGameData);
+      }
+
+      // For PVP games, join matchmaking queue
+      if (pendingGameData.type === 'PVP') {
+        matchmakingApi.joinQueue({
+          entryFee: pendingGameData.entryFee || 0,
+          timeControl: pendingGameData.timeControl,
+        }).then(() => {
+          setShowMatchmaking(true);
+          setPendingGameData(null);
+        }).catch((error) => {
+          console.error('Failed to join matchmaking queue after payment:', error);
+          setPendingGameData(null);
+        });
+      }
     }
   }, [isDepositSuccess, pendingGameData, depositStep, refetchEscrow, createGameMutation]);
 
@@ -84,27 +107,61 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: CreateGameDto = {
-      type: gameType,
-      mode: gameMode,
-      timeControl,
-      entryFee: gameMode === 'PAID' ? entryFee : undefined,
-      aiDifficulty: gameType === 'COMPUTER' ? aiDifficulty : undefined,
-    };
+    // COMPUTER games: Use direct game creation (existing flow)
+    if (gameType === 'COMPUTER') {
+      const data: CreateGameDto = {
+        type: 'COMPUTER',
+        mode: gameMode,
+        timeControl,
+        entryFee: gameMode === 'PAID' ? entryFee : undefined,
+        aiDifficulty: aiDifficulty,
+      };
 
-    // For PAID games, trigger payment first
-    if (needsPayment) {
-      try {
-        setPendingGameData(data); // Store for later
-        await deposit(entryFee.toString());
-        // Game creation will be triggered by useEffect after deposit
-      } catch (error) {
-        console.error('Payment failed:', error);
-        setPendingGameData(null);
+      // For PAID games, trigger payment first
+      if (needsPayment) {
+        try {
+          setPendingGameData(data);
+          await deposit(entryFee.toString());
+        } catch (error) {
+          console.error('Payment failed:', error);
+          setPendingGameData(null);
+        }
+      } else {
+        createGameMutation.mutate(data);
       }
-    } else {
-      // For FREE games or if balance is sufficient, create directly
-      createGameMutation.mutate(data);
+      return;
+    }
+
+    // PVP games: Use matchmaking queue
+    if (gameType === 'PVP') {
+      // For PAID games, handle payment first
+      if (needsPayment) {
+        try {
+          // Store matchmaking data for after payment
+          setPendingGameData({
+            type: 'PVP',
+            mode: 'PAID',
+            timeControl,
+            entryFee: entryFee,
+          });
+          await deposit(entryFee.toString());
+          // Matchmaking will be triggered by useEffect after deposit
+        } catch (error) {
+          console.error('Payment failed:', error);
+          setPendingGameData(null);
+        }
+      } else {
+        // Join matchmaking queue directly
+        try {
+          await matchmakingApi.joinQueue({
+            entryFee: gameMode === 'PAID' ? entryFee : 0,
+            timeControl,
+          });
+          setShowMatchmaking(true);
+        } catch (error) {
+          console.error('Failed to join matchmaking queue:', error);
+        }
+      }
     }
   };
 
@@ -349,6 +406,17 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
             </div>
           </motion.div>
         </>
+      )}
+
+      {/* Matchmaking Queue Modal */}
+      {showMatchmaking && userId && (
+        <MatchmakingQueue
+          userId={userId}
+          onCancel={() => {
+            setShowMatchmaking(false);
+            onClose();
+          }}
+        />
       )}
     </AnimatePresence>
   );
