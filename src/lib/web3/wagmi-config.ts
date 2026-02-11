@@ -15,7 +15,7 @@ export const config = getDefaultConfig({
   appName: 'Checkmate Arena',
   projectId,
   chains: [baseSepolia],
-  ssr: true, // Enable server-side rendering
+  ssr: false, // Disable SSR - WalletConnect requires browser APIs (indexedDB)
 });
 
 // Export chain for easy access

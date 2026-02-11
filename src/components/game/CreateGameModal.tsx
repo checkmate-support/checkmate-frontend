@@ -145,8 +145,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-20">
-                        <VsPlayerIcon size={60} className="text-black/50" />
+                      <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameType === 'PVP' ? 'opacity-30' : 'opacity-20'}`}>
+                        <VsPlayerIcon size={60} className={gameType === 'PVP' ? 'text-black/50' : 'text-black/30'} />
                       </div>
                       <span className="relative z-10">vs Player</span>
                     </button>
@@ -159,8 +159,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
-                        <VsComputerIcon size={60} className="text-black/40" />
+                      <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameType === 'COMPUTER' ? 'opacity-30' : 'opacity-20'}`}>
+                        <VsComputerIcon size={60} className={gameType === 'COMPUTER' ? 'text-black/50' : 'text-black/30'} />
                       </div>
                       <span className="relative z-10">vs Computer</span>
                     </button>
@@ -200,8 +200,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
-                        <FreeModeIcon size={60} className="text-black/40" />
+                      <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameMode === 'FREE' ? 'opacity-30' : 'opacity-20'}`}>
+                        <FreeModeIcon size={60} className={gameMode === 'FREE' ? 'text-black/50' : 'text-black/30'} />
                       </div>
                       <span className="relative z-10">Free</span>
                     </button>
@@ -214,8 +214,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
-                        <PaidModeIcon size={60} className="text-black/40" />
+                      <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameMode === 'PAID' ? 'opacity-30' : 'opacity-20'}`}>
+                        <PaidModeIcon size={60} className={gameMode === 'PAID' ? 'text-black/50' : 'text-black/30'} />
                       </div>
                       <span className="relative z-10">Paid</span>
                     </button>

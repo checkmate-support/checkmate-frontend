@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ChessKing, Swords } from '@/components/icons';
-import { ArrowDownToLine } from 'lucide-react';
-import { WithdrawModal } from '@/components/wallet/WithdrawModal';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ChessKing, Swords } from "@/components/icons";
+import { ArrowDownToLine } from "lucide-react";
+import { WithdrawModal } from "@/components/wallet/WithdrawModal";
 
 interface HeroCTAProps {
   username: string;
@@ -24,7 +24,7 @@ export function HeroCTA({
   onFindGame,
 }: HeroCTAProps) {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
-  const escrowBalanceNum = parseFloat(escrowBalance || '0');
+  const escrowBalanceNum = parseFloat(escrowBalance || "0");
   const hasEscrowBalance = escrowBalanceNum > 0;
 
   return (
@@ -37,7 +37,7 @@ export function HeroCTA({
           className="bg-black border-2 border-[#F0AE58] rounded-xl p-5 w-full max-w-[358px] mx-auto"
           style={{
             boxShadow:
-              'inset -8px -4px 4px 0px rgba(0,0,0,0.25), inset 12px 6px 4px 0px rgba(0,0,0,0.25)',
+              "inset -8px -4px 4px 0px rgba(0,0,0,0.25), inset 12px 6px 4px 0px rgba(0,0,0,0.25)",
           }}
         >
           {/* Header Row */}
@@ -70,7 +70,13 @@ export function HeroCTA({
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <circle cx="6" cy="6" r="5.375" stroke="#ECECEC" strokeWidth="1.25" />
+                  <circle
+                    cx="6"
+                    cy="6"
+                    r="5.375"
+                    stroke="#ECECEC"
+                    strokeWidth="1.25"
+                  />
                   <path
                     d="M6 2.5V9.5M8.5 4H5.25C4.83579 4 4.5 4.33579 4.5 4.75C4.5 5.16421 4.83579 5.5 5.25 5.5H6.75C7.16421 5.5 7.5 5.83579 7.5 6.25C7.5 6.66421 7.16421 7 6.75 7H4.5"
                     stroke="#ECECEC"
@@ -96,16 +102,17 @@ export function HeroCTA({
               FIND A GAME
             </button>
 
-            {/* Withdraw Button - Only show if has escrow balance */}
-            {hasEscrowBalance && (
-              <button
-                onClick={() => setShowWithdrawModal(true)}
-                className="w-full bg-[#525252] hover:bg-[#525252]/90 text-[#ECECEC] font-lato font-medium text-[14px] leading-[24px] py-2 px-6 rounded-full transition-all min-h-[36px] flex items-center justify-center gap-2"
-              >
-                <ArrowDownToLine className="w-4 h-4" />
-                WITHDRAW {escrowBalance} USDC
-              </button>
-            )}
+            {/* Withdraw Button - Always visible, disabled if no balance */}
+            <button
+              onClick={() => setShowWithdrawModal(true)}
+              disabled={!hasEscrowBalance}
+              className="w-full bg-[#525252] hover:bg-[#525252]/90 text-[#ECECEC] font-lato font-medium text-[14px] leading-[24px] py-2 px-6 rounded-full transition-all min-h-[36px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#525252]"
+            >
+              <ArrowDownToLine className="w-4 h-4" />
+              {hasEscrowBalance
+                ? `WITHDRAW ${escrowBalance} USDC`
+                : "WITHDRAW FROM ESCROW"}
+            </button>
           </div>
         </motion.div>
       </div>
@@ -119,7 +126,7 @@ export function HeroCTA({
           className="relative"
           style={{
             background:
-              'radial-gradient(circle at 80% 20%, rgba(240, 174, 88, 0.1) 0%, rgba(33, 33, 35, 1) 100%)',
+              "radial-gradient(circle at 80% 20%, rgba(240, 174, 88, 0.1) 0%, rgba(33, 33, 35, 1) 100%)",
           }}
         >
           <div className="bg-zinc-900 rounded-2xl p-8 border border-gold-accent/30 shadow-2xl">
@@ -181,24 +188,25 @@ export function HeroCTA({
                 Find Game
               </motion.button>
 
-              {/* Withdraw Button - Only show if has escrow balance */}
-              {hasEscrowBalance && (
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setShowWithdrawModal(true)}
-                  className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg"
-                >
-                  <ArrowDownToLine className="w-5 h-5" />
-                  Withdraw {escrowBalance} USDC from Escrow
-                </motion.button>
-              )}
+              {/* Withdraw Button - Always visible, disabled if no balance */}
+              <motion.button
+                whileHover={{ scale: hasEscrowBalance ? 1.02 : 1 }}
+                whileTap={{ scale: hasEscrowBalance ? 0.98 : 1 }}
+                onClick={() => setShowWithdrawModal(true)}
+                disabled={!hasEscrowBalance}
+                className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-green-600"
+              >
+                <ArrowDownToLine className="w-5 h-5" />
+                {hasEscrowBalance
+                  ? `Withdraw ${escrowBalance} USDC from Escrow`
+                  : "Withdraw from Escrow (No Balance)"}
+              </motion.button>
             </div>
 
             <p className="text-center text-white-60 text-xs mt-4">
               {hasEscrowBalance
-                ? 'Withdraw your winnings or find your next match!'
-                : 'Ready for your next match? Click above to join the queue.'}
+                ? "Withdraw your winnings or find your next match!"
+                : "Win games to earn USDC in escrow. Ready for your next match?"}
             </p>
           </div>
         </motion.div>
@@ -208,7 +216,7 @@ export function HeroCTA({
       <WithdrawModal
         open={showWithdrawModal}
         onClose={() => setShowWithdrawModal(false)}
-        escrowBalance={escrowBalance || '0'}
+        escrowBalance={escrowBalance || "0"}
       />
     </>
   );
