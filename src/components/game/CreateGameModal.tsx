@@ -9,6 +9,7 @@ import { useBalance } from '@/hooks/useBalance';
 import { useDeposit } from '@/hooks/useDeposit';
 import { useAccount } from 'wagmi';
 import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
+import { VsPlayerIcon, VsComputerIcon, FreeModeIcon, PaidModeIcon } from '@/components/icons';
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -133,29 +134,35 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Game Type */}
                 <div>
-                  <label className="block text-white font-medium mb-2">Game Type</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <label className="block text-white font-medium mb-3">Game Type</label>
+                  <div className="grid grid-cols-2 gap-4">
                     <button
                       type="button"
                       onClick={() => setGameType('PVP')}
-                      className={`p-3 rounded-lg font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
                         gameType === 'PVP'
-                          ? 'bg-gold-accent text-black-primary'
-                          : 'bg-white/10 text-gray-400 hover:bg-white/20'
+                          ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
+                          : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      vs Player
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-20">
+                        <VsPlayerIcon size={60} className="text-black/50" />
+                      </div>
+                      <span className="relative z-10">vs Player</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setGameType('COMPUTER')}
-                      className={`p-3 rounded-lg font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
                         gameType === 'COMPUTER'
-                          ? 'bg-gold-accent text-black-primary'
-                          : 'bg-white/10 text-gray-400 hover:bg-white/20'
+                          ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
+                          : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      vs Computer
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
+                        <VsComputerIcon size={60} className="text-black/40" />
+                      </div>
+                      <span className="relative z-10">vs Computer</span>
                     </button>
                   </div>
                 </div>
@@ -179,32 +186,38 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
 
                 {/* Game Mode */}
                 <div>
-                  <label className="block text-white font-medium mb-2">Game Mode</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <label className="block text-white font-medium mb-3">Game Mode</label>
+                  <div className="grid grid-cols-2 gap-4">
                     <button
                       type="button"
                       onClick={() => {
                         setGameMode('FREE');
                         setShowWalletWarning(false);
                       }}
-                      className={`p-3 rounded-lg font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
                         gameMode === 'FREE'
-                          ? 'bg-gold-accent text-black-primary'
-                          : 'bg-white/10 text-gray-400 hover:bg-white/20'
+                          ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
+                          : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      Free
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
+                        <FreeModeIcon size={60} className="text-black/40" />
+                      </div>
+                      <span className="relative z-10">Free</span>
                     </button>
                     <button
                       type="button"
                       onClick={handlePaidModeClick}
-                      className={`p-3 rounded-lg font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
                         gameMode === 'PAID'
-                          ? 'bg-gold-accent text-black-primary'
-                          : 'bg-white/10 text-gray-400 hover:bg-white/20'
+                          ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
+                          : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
                       }`}
                     >
-                      Paid
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 opacity-30">
+                        <PaidModeIcon size={60} className="text-black/40" />
+                      </div>
+                      <span className="relative z-10">Paid</span>
                     </button>
                   </div>
 
@@ -289,37 +302,37 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                   <select
                     value={timeControl}
                     onChange={(e) => setTimeControl(e.target.value)}
-                    className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-gold-accent"
+                    className="w-full px-6 py-4 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
                   >
-                    <option value="3+0">3 minutes</option>
-                    <option value="5+0">5 minutes</option>
-                    <option value="10+0">10 minutes</option>
-                    <option value="30+0">30 minutes</option>
+                    <option value="3+0">3 mins</option>
+                    <option value="5+0">5 mins</option>
+                    <option value="10+0">10 mins</option>
+                    <option value="30+0">30 mins</option>
                   </select>
                 </div>
 
                 {/* Buttons */}
-                <div className="flex gap-3 pt-4">
+                <div className="flex gap-4 pt-6">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 px-4 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-semibold transition-colors"
+                    className="flex-1 px-6 py-4 bg-[#E8D5B7] hover:bg-[#E8D5B7]/90 text-black font-bold text-lg rounded-3xl uppercase transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={createGameMutation.isPending || isDepositPending}
-                    className="flex-1 px-4 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 px-6 py-4 bg-[#C9934A] hover:bg-[#C9934A]/90 text-black font-bold text-lg rounded-3xl uppercase transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {isDepositPending && depositStep === 'approving' && 'Approving USDC...'}
-                    {isDepositPending && depositStep === 'depositing' && 'Depositing...'}
-                    {isDepositPending && depositStep === 'recording' && 'Recording...'}
-                    {createGameMutation.isPending && 'Creating Game...'}
+                    {isDepositPending && depositStep === 'approving' && 'APPROVING...'}
+                    {isDepositPending && depositStep === 'depositing' && 'DEPOSITING...'}
+                    {isDepositPending && depositStep === 'recording' && 'RECORDING...'}
+                    {createGameMutation.isPending && 'CREATING...'}
                     {!isDepositPending && !createGameMutation.isPending && (
                       needsPayment
-                        ? `Pay ${entryFee} USDC & Create Game`
-                        : 'Create Game'
+                        ? 'PAY & CREATE'
+                        : 'CREATE GAME'
                     )}
                   </button>
                 </div>

@@ -192,11 +192,38 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
           animate={{ opacity: 1, y: 0 }}
           className="mt-3 text-red-400 text-sm text-center"
         >
-          {mutation.error instanceof Error
-            ? mutation.error.message.includes('409') || mutation.error.message.toLowerCase().includes('already')
-              ? 'This email or username is already taken. Please try another.'
-              : mutation.error.message
-            : 'Registration failed. Please try again.'}
+          {(() => {
+            const error = mutation.error as any;
+            const errorMessage = error?.response?.data?.message || error?.message || '';
+
+            // Invite code error
+            if (errorMessage.toLowerCase().includes('invite code')) {
+              return 'Invalid invite code. Please check and try again.';
+            }
+
+            // Email/username already taken
+            if (error?.response?.status === 409 || errorMessage.toLowerCase().includes('already')) {
+              return 'This email or username is already taken. Please try another.';
+            }
+
+            // Username validation error
+            if (errorMessage.toLowerCase().includes('username')) {
+              return errorMessage;
+            }
+
+            // Email validation error
+            if (errorMessage.toLowerCase().includes('email')) {
+              return errorMessage;
+            }
+
+            // Password validation error
+            if (errorMessage.toLowerCase().includes('password')) {
+              return errorMessage;
+            }
+
+            // Generic error
+            return errorMessage || 'Registration failed. Please try again.';
+          })()}
         </motion.p>
       )}
 
