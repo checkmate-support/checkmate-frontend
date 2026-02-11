@@ -130,6 +130,11 @@ export function useGameSocket({
       onDrawDeclined?.(data);
     });
 
+    newSocket.on('gameStarted', (data: { gameId: string }) => {
+      console.log('Game started:', data);
+      // Game state will be updated automatically via gameState event
+    });
+
     newSocket.on('timerUpdate', (data: { gameId: string; whiteTime: number; blackTime: number }) => {
       setGameState((prev) =>
         prev
