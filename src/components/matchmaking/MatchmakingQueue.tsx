@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { matchmakingApi, MatchFoundEvent } from '@/lib/api/matchmaking';
@@ -9,14 +9,18 @@ import { io, Socket } from 'socket.io-client';
 
 interface MatchmakingQueueProps {
   userId: string;
+  entryFee: number;
+  timeControl: string;
   onCancel: () => void;
 }
 
-export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
+export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: MatchmakingQueueProps) {
   const router = useRouter();
   const [socket, setSocket] = useState<Socket | null>(null);
   const [queuePosition, setQueuePosition] = useState<number | null>(null);
   const [isSearching, setIsSearching] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const hasJoinedQueue = useRef(false);
 
   // Initialize WebSocket connection
   useEffect(() => {
@@ -39,6 +43,7 @@ export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
     // Listen for authentication confirmation
     newSocket.on('authenticated', (data) => {
       console.log('Authenticated with matchmaking server:', data);
+      setIsAuthenticated(true);
     });
 
     newSocket.on('matchFound', (data: MatchFoundEvent) => {
@@ -60,7 +65,24 @@ export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
     return () => {
       newSocket.disconnect();
     };
-  }, [router]);
+  }, [router, userId]);
+
+  // Join matchmaking queue after WebSocket authentication
+  useEffect(() => {
+    if (isAuthenticated && !hasJoinedQueue.current) {
+      hasJoinedQueue.current = true;
+
+      console.log('Joining matchmaking queue with:', { entryFee, timeControl });
+
+      matchmakingApi.joinQueue({
+        entryFee,
+        timeControl,
+      }).catch(error => {
+        console.error('Failed to join matchmaking queue:', error);
+        onCancel();
+      });
+    }
+  }, [isAuthenticated, entryFee, timeControl, onCancel]);
 
   // Poll queue status every 2 seconds
   useEffect(() => {
@@ -118,10 +140,12 @@ export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
         {/* Header */}
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold text-white mb-2">
-            {isSearching ? 'Finding Opponent...' : 'Match Found!'}
+            {!isAuthenticated ? 'Connecting...' : isSearching ? 'Finding Opponent...' : 'Match Found!'}
           </h2>
           <p className="text-gray-400 text-sm">
-            {isSearching
+            {!isAuthenticated
+              ? 'Establishing secure connection'
+              : isSearching
               ? 'Searching for a player with similar skill level'
               : 'Redirecting to game...'}
           </p>
@@ -196,7 +220,7 @@ export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
           <div className="flex justify-center items-center gap-2 mt-6">
             {[0, 1, 2].map((i) => (
               <motion.div
-                key={i}
+                key={`pulsing-dot-${i}`}
                 animate={{
                   scale: [1, 1.2, 1],
                   opacity: [0.5, 1, 0.5],

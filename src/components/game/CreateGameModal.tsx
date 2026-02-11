@@ -151,16 +151,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
           setPendingGameData(null);
         }
       } else {
-        // Join matchmaking queue directly
-        try {
-          await matchmakingApi.joinQueue({
-            entryFee: gameMode === 'PAID' ? entryFee : 0,
-            timeControl,
-          });
-          setShowMatchmaking(true);
-        } catch (error) {
-          console.error('Failed to join matchmaking queue:', error);
-        }
+        // Show matchmaking modal (queue join will happen after WebSocket auth)
+        setShowMatchmaking(true);
       }
     }
   };
@@ -311,7 +303,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                     <div className="grid grid-cols-3 gap-3">
                       {entryFeePresets.map((preset) => (
                         <button
-                          key={preset}
+                          key={`entry-fee-preset-${preset}`}
                           type="button"
                           onClick={() => setEntryFee(preset)}
                           disabled={presetsLoading}
@@ -412,6 +404,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
       {showMatchmaking && userId && (
         <MatchmakingQueue
           userId={userId}
+          entryFee={gameMode === 'PAID' ? entryFee : 0}
+          timeControl={timeControl}
           onCancel={() => {
             setShowMatchmaking(false);
             onClose();
