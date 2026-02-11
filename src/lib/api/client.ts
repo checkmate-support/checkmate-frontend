@@ -18,10 +18,14 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // Don't redirect on login/register 401 errors - let the form handle them
+    const url = error.config?.url || '';
+    const isAuthEndpoint = url.endsWith('/auth/login') || url.endsWith('/auth/register');
+
+    if (error.response?.status === 401 && !isAuthEndpoint) {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
-        window.location.href = '/login';
+        window.location.href = '/?login=true';
       }
     }
     return Promise.reject(error);

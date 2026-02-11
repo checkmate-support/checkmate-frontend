@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { LiveStatsCard } from './LiveStatsCard';
 import { LoginModal } from '@/components/auth/LoginModal';
@@ -10,8 +11,16 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export function Hero() {
+  const searchParams = useSearchParams();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
+
+  // Auto-open login modal if ?login=true query parameter is present
+  useEffect(() => {
+    if (searchParams.get('login') === 'true') {
+      setIsLoginModalOpen(true);
+    }
+  }, [searchParams]);
 
   const handleSwitchToSignup = () => {
     setIsLoginModalOpen(false);

@@ -103,7 +103,7 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps = {}) 
           animate={{ opacity: 1, y: 0 }}
           className="mt-3 text-red-400 text-sm text-center"
         >
-          {mutation.error instanceof Error ? mutation.error.message : 'Login failed'}
+          {(mutation.error as any)?.response?.data?.message || 'Invalid email or password'}
         </motion.p>
       )}
 

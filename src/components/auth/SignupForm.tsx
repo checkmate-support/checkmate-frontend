@@ -240,7 +240,7 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
               Sign in
             </button>
           ) : (
-            <Link href="/login" className="text-gold-accent hover:text-gold-accent/80 font-medium underline">
+            <Link href="/?login=true" className="text-gold-accent hover:text-gold-accent/80 font-medium underline">
               Sign in
             </Link>
           )}

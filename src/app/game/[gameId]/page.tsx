@@ -26,7 +26,7 @@ export default function GamePage() {
 
   useEffect(() => {
     if (!userId) {
-      router.push('/login');
+      router.push('/?login=true');
     }
   }, [userId, router]);
 
@@ -98,7 +98,7 @@ export default function GamePage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (mounted && !userId) {
-      router.push('/login');
+      router.push('/?login=true');
     }
   }, [mounted, userId, router]);
 

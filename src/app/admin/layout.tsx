@@ -34,7 +34,7 @@ export default function AdminLayout({
       try {
         const token = localStorage.getItem('token');
         if (!token) {
-          router.push('/login');
+          router.push('/?login=true');
           return;
         }
 
@@ -50,7 +50,7 @@ export default function AdminLayout({
         setUser(userData);
       } catch (error) {
         console.error('Failed to verify admin:', error);
-        router.push('/login');
+        router.push('/?login=true');
       } finally {
         if (isMounted) {
           setLoading(false);
