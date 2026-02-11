@@ -19,6 +19,29 @@ import { Swords, Trophy, ChessKing } from '@/components/icons';
 export const dynamic = 'force-dynamic';
 
 export default function DashboardPage() {
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Wait for client-side mount to avoid WagmiProvider SSR issues
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Show loading screen until mounted to prevent WagmiProvider errors
+  if (!isMounted) {
+    return (
+      <div className="min-h-screen bg-black-primary flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <ChessKing className="w-16 h-16 text-gold-accent animate-pulse" size={64} />
+          <p className="text-white-primary text-xl">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <DashboardPageContent />;
+}
+
+function DashboardPageContent() {
   const router = useRouter();
   const { address, isConnected } = useAccount();
   const { openConnectModal } = useConnectModal();
