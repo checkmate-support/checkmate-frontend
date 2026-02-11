@@ -30,6 +30,15 @@ export function MatchmakingQueue({ userId, onCancel }: MatchmakingQueueProps) {
 
     newSocket.on('connect', () => {
       console.log('Connected to matchmaking socket');
+
+      // Authenticate with userId
+      newSocket.emit('authenticate', { userId });
+      console.log('Sent authenticate event with userId:', userId);
+    });
+
+    // Listen for authentication confirmation
+    newSocket.on('authenticated', (data) => {
+      console.log('Authenticated with matchmaking server:', data);
     });
 
     newSocket.on('matchFound', (data: MatchFoundEvent) => {
