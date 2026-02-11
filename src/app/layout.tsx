@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import dynamic from "next/dynamic";
-
-const Providers = dynamic(() => import("./providers").then((mod) => mod.Providers), {
-  ssr: false,
-});
+import { Providers } from "./providers";
 
 const inter = Inter({
   variable: "--font-inter",
