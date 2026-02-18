@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { parseUnits } from 'viem';
 import { useMutation } from '@tanstack/react-query';
@@ -11,11 +11,13 @@ import type { TokenType } from '@/types/wallet';
  * useWithdraw Hook
  * Handles USDC withdrawal from escrow contract to user's wallet
  * Step 1: Call withdrawUSDC on escrow contract
- * Step 2: Record transaction in backend
+ * Step 2: Wait for confirmation
+ * Step 3: Record transaction in backend
  */
 export function useWithdraw() {
   const { address } = useAccount();
   const [withdrawStep, setWithdrawStep] = useState<'idle' | 'withdrawing' | 'recording'>('idle');
+  const [withdrawAmount, setWithdrawAmount] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
 
   // Step 1: Withdraw USDC
@@ -34,41 +36,57 @@ export function useWithdraw() {
 
   // Step 2: Record in backend
   const recordMutation = useMutation({
-    mutationFn: (data: { amount: string; token: TokenType; walletAddress: string }) =>
+    mutationFn: (data: { amount: string; token: TokenType; walletAddress: string; txHash: string }) =>
       walletApi.recordWithdraw(data),
   });
 
+  // Auto-record after withdrawal confirms
+  useEffect(() => {
+    if (isWithdrawConfirmed && withdrawHash && withdrawAmount && withdrawStep === 'withdrawing') {
+      setWithdrawStep('recording');
+      setTxHash(withdrawHash);
+
+      recordMutation.mutate({
+        amount: withdrawAmount,
+        token: 'USDC' as TokenType,
+        walletAddress: address || '',
+        txHash: withdrawHash,
+      });
+    }
+  }, [isWithdrawConfirmed, withdrawHash, withdrawAmount, withdrawStep, recordMutation, address]);
+
+  // Mark as complete after recording
+  useEffect(() => {
+    if (recordMutation.isSuccess && withdrawStep === 'recording') {
+      setWithdrawStep('idle');
+      setWithdrawAmount(null);
+    }
+  }, [recordMutation.isSuccess, withdrawStep]);
+
   /**
    * Main withdraw function
-   * Orchestrates withdraw → record
+   * Stores amount and triggers on-chain call; rest is handled by useEffects
    */
   const withdraw = useCallback(
-    async (amount: string) => {
+    (amount: string) => {
       if (!address) {
         throw new Error('Wallet not connected');
       }
 
       const amountInUnits = parseUnits(amount, USDC_DECIMALS);
 
-      try {
-        // Step 1: Withdraw USDC
-        setWithdrawStep('withdrawing');
-        await withdrawWrite({
-          address: ESCROW_CONTRACT.address,
-          abi: ESCROW_CONTRACT.abi,
-          functionName: 'withdrawUSDC',
-          args: [amountInUnits],
-        });
+      // Store amount for useEffect to pick up after confirmation
+      setWithdrawAmount(amount);
+      setWithdrawStep('withdrawing');
 
-        // Hash will be available in withdrawHash from useWriteContract
-        // Note: withdrawHash will be set by useWriteContract after successful call
-        setWithdrawStep('idle');
-      } catch (error) {
-        setWithdrawStep('idle');
-        throw error;
-      }
+      withdrawWrite({
+        address: ESCROW_CONTRACT.address,
+        abi: ESCROW_CONTRACT.abi,
+        functionName: 'withdrawUSDC',
+        args: [amountInUnits],
+      });
     },
-    [address, withdrawWrite, recordMutation]
+    [address, withdrawWrite]
   );
 
   return {
@@ -83,5 +101,6 @@ export function useWithdraw() {
     withdrawStep,
     txHash,
     withdrawHash,
+    isWithdrawConfirmed,
   };
 }

@@ -39,7 +39,7 @@ export const walletApi = {
    * Called after successful blockchain deposit
    */
   recordDeposit: async (data: DepositRequest): Promise<Transaction> => {
-    const response = await apiClient.post<TransactionResponse>('/wallet/deposit', data);
+    const response = await apiClient.post<TransactionResponse>('/transactions/deposit/confirm', data);
     return response.data.data;
   },
 
@@ -48,7 +48,7 @@ export const walletApi = {
    * Initiates withdrawal process
    */
   recordWithdraw: async (data: WithdrawRequest): Promise<Transaction> => {
-    const response = await apiClient.post<TransactionResponse>('/wallet/withdraw', data);
+    const response = await apiClient.post<TransactionResponse>('/transactions/withdraw', data);
     return response.data.data;
   },
 

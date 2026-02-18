@@ -77,7 +77,7 @@ export function useDeposit() {
 
       recordMutation.mutate({
         amount: depositAmount,
-        token: 'USDC',
+        tokenType: 'USDC',
         txHash: depositHash,
       });
     }

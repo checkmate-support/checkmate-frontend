@@ -55,7 +55,7 @@ export interface Transaction {
  */
 export interface DepositRequest {
   amount: string; // Amount in token units (not wei)
-  token: TokenType;
+  tokenType: TokenType;
   txHash: string; // Blockchain transaction hash
 }
 

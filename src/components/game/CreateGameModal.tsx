@@ -201,7 +201,10 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                     </button>
                     <button
                       type="button"
-                      onClick={() => setGameType('COMPUTER')}
+                      onClick={() => {
+                        setGameType('COMPUTER');
+                        if (gameMode === 'PAID') setGameMode('FREE');
+                      }}
                       className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
                         gameType === 'COMPUTER'
                           ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
@@ -236,7 +239,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                 {/* Game Mode */}
                 <div>
                   <label className="block text-white font-medium mb-3">Game Mode</label>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className={`grid ${gameType === 'PVP' ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
                     <button
                       type="button"
                       onClick={() => {
@@ -254,20 +257,22 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                       </div>
                       <span className="relative z-10">Free</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={handlePaidModeClick}
-                      className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
-                        gameMode === 'PAID'
-                          ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
-                          : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
-                      }`}
-                    >
-                      <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameMode === 'PAID' ? 'opacity-30' : 'opacity-20'}`}>
-                        <PaidModeIcon size={60} className={gameMode === 'PAID' ? 'text-black/50' : 'text-black/30'} />
-                      </div>
-                      <span className="relative z-10">Paid</span>
-                    </button>
+                    {gameType === 'PVP' && (
+                      <button
+                        type="button"
+                        onClick={handlePaidModeClick}
+                        className={`relative flex items-center justify-center px-6 py-5 rounded-2xl font-semibold text-lg transition-all ${
+                          gameMode === 'PAID'
+                            ? 'bg-[#C9934A] text-black shadow-lg border-2 border-[#C9934A]'
+                            : 'bg-[#C9934A]/40 text-black/70 border-2 border-transparent hover:bg-[#C9934A]/50'
+                        }`}
+                      >
+                        <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${gameMode === 'PAID' ? 'opacity-30' : 'opacity-20'}`}>
+                          <PaidModeIcon size={60} className={gameMode === 'PAID' ? 'text-black/50' : 'text-black/30'} />
+                        </div>
+                        <span className="relative z-10">Paid</span>
+                      </button>
+                    )}
                   </div>
 
                   {/* Wallet Connection Warning */}

@@ -4,10 +4,10 @@ import escrowAbi from './escrow-abi.json';
  * CheckmateArenaEscrow Contract
  * Deployed on Base Sepolia Testnet
  * Network: Base Sepolia (Chain ID: 84532)
- * Verified on Basescan: https://sepolia.basescan.org/address/0x4AB3B2F79c0b1d2e6B01264Fc5e8B3971d40C763
+ * Address is read from NEXT_PUBLIC_CONTRACT_ADDRESS environment variable
  */
 export const ESCROW_CONTRACT = {
-  address: '0x4AB3B2F79c0b1d2e6B01264Fc5e8B3971d40C763' as `0x${string}`,
+  address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x941f66D8B47d7A6B2ccfC64671fF55E0cD0Bc6C7') as `0x${string}`,
   abi: escrowAbi,
 } as const;
 
