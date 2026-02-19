@@ -21,8 +21,10 @@ apiClient.interceptors.response.use(
     // Don't redirect on login/register 401 errors - let the form handle them
     const url = error.config?.url || '';
     const isAuthEndpoint = url.endsWith('/auth/login') || url.endsWith('/auth/register');
+    // Wallet sync endpoints should not trigger a global logout on 401
+    const isWalletSyncEndpoint = url.includes('/wallet/connected') || url.includes('/wallet/connect');
 
-    if (error.response?.status === 401 && !isAuthEndpoint) {
+    if (error.response?.status === 401 && !isAuthEndpoint && !isWalletSyncEndpoint) {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
         window.location.href = '/?login=true';

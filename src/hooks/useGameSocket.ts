@@ -58,6 +58,7 @@ export function useGameSocket({
   const [isConnected, setIsConnected] = useState(false);
   const [gameState, setGameState] = useState<GameState | null>(null);
   const socketRef = useRef<Socket | null>(null);
+  const resignInProgressRef = useRef(false);
 
   // Initialize socket connection
   useEffect(() => {
@@ -97,6 +98,10 @@ export function useGameSocket({
     newSocket.on('gameState', (payload: { gameId: string; state: GameState }) => {
       console.log('Game state update:', payload.state);
       setGameState(payload.state);
+      // Reset resign guard when game reaches a terminal state
+      if (payload.state.status === 'COMPLETED') {
+        resignInProgressRef.current = false;
+      }
       onGameUpdate?.(payload.state);
     });
 
@@ -177,7 +182,11 @@ export function useGameSocket({
       console.error('Socket not connected');
       return;
     }
-
+    if (resignInProgressRef.current) {
+      console.warn('Resign already in progress, ignoring duplicate');
+      return;
+    }
+    resignInProgressRef.current = true;
     socket.emit('resign', { gameId, userId });
   }, [socket, isConnected, gameId, userId]);
 

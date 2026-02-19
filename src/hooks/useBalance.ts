@@ -33,6 +33,7 @@ export function useBalance() {
     args: address ? [address] : undefined,
     query: {
       enabled: isConnected && !!address,
+      refetchInterval: 15_000, // poll every 15s to keep escrow balance fresh
     },
   });
 
@@ -44,6 +45,7 @@ export function useBalance() {
     args: address ? [address] : undefined,
     query: {
       enabled: isConnected && !!address,
+      refetchInterval: 15_000, // poll every 15s to keep wallet USDC balance fresh
     },
   });
 

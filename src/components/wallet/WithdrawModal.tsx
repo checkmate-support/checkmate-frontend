@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useWithdraw } from '@/hooks/useWithdraw';
+import { useBalance } from '@/hooks/useBalance';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 interface WithdrawModalProps {
@@ -16,6 +17,7 @@ interface WithdrawModalProps {
 export function WithdrawModal({ open, onClose, escrowBalance }: WithdrawModalProps) {
   const [amount, setAmount] = useState('');
   const { withdraw, isPending, error } = useWithdraw();
+  const { refetch: refetchAllBalances } = useBalance();
 
   const escrowBalanceNum = parseFloat(escrowBalance || '0');
 
@@ -27,6 +29,8 @@ export function WithdrawModal({ open, onClose, escrowBalance }: WithdrawModalPro
     try {
       await withdraw(amount);
       setAmount('');
+      // Immediately refresh all balances so the UI reflects the withdrawal
+      await refetchAllBalances();
       onClose();
     } catch (err) {
       console.error('Withdraw failed:', err);

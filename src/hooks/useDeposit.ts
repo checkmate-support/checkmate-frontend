@@ -3,9 +3,9 @@ import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagm
 import { parseUnits } from 'viem';
 import { useMutation } from '@tanstack/react-query';
 import { walletApi } from '@/lib/api/wallet';
+import { useBalance } from '@/hooks/useBalance';
 import { ESCROW_CONTRACT, USDC_CONTRACT } from '@/lib/web3/contracts';
 import { USDC_DECIMALS } from '@/lib/web3/constants';
-import type { TokenType } from '@/types/wallet';
 
 /**
  * useDeposit Hook
@@ -16,6 +16,7 @@ import type { TokenType } from '@/types/wallet';
  */
 export function useDeposit() {
   const { address } = useAccount();
+  const { refetchEscrow, refetchUSDC } = useBalance();
   const [depositStep, setDepositStep] = useState<'idle' | 'approving' | 'depositing' | 'recording'>('idle');
   const [depositAmount, setDepositAmount] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function useDeposit() {
     data: approveHash,
     isPending: isApprovePending,
     error: approveError,
+    reset: approveReset,
   } = useWriteContract();
 
   // Wait for approval confirmation
@@ -40,6 +42,7 @@ export function useDeposit() {
     data: depositHash,
     isPending: isDepositPending,
     error: depositError,
+    reset: depositReset,
   } = useWriteContract();
 
   // Wait for deposit confirmation
@@ -50,7 +53,7 @@ export function useDeposit() {
 
   // Step 3: Record in backend
   const recordMutation = useMutation({
-    mutationFn: (data: { amount: string; token: TokenType; txHash: string }) =>
+    mutationFn: (data: { amount: number; tokenType: 'USDC'; txHash: string }) =>
       walletApi.recordDeposit(data),
   });
 
@@ -76,24 +79,29 @@ export function useDeposit() {
       setTxHash(depositHash);
 
       recordMutation.mutate({
-        amount: depositAmount,
+        amount: parseFloat(depositAmount),
         tokenType: 'USDC',
         txHash: depositHash,
       });
     }
   }, [isDepositConfirmed, depositHash, depositAmount, depositStep, recordMutation]);
 
-  // Mark as complete after recording
+  // Mark as complete after recording and refresh on-chain balances immediately
   useEffect(() => {
     if (recordMutation.isSuccess && depositStep === 'recording') {
       setDepositStep('idle');
       setDepositAmount(null);
+      // Refresh escrow and wallet USDC balances so UI reflects the new deposit
+      refetchEscrow();
+      refetchUSDC();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordMutation.isSuccess, depositStep]);
 
   /**
    * Main deposit function
    * Initiates approval transaction, rest is handled by useEffects
+   * Resets prior approve/deposit state to prevent race conditions on retry
    */
   const deposit = useCallback(
     async (amount: string) => {
@@ -104,6 +112,12 @@ export function useDeposit() {
       const amountInUnits = parseUnits(amount, USDC_DECIMALS);
 
       try {
+        // Reset previous state to prevent stale isApproveConfirmed from triggering
+        // deposit immediately without waiting for the new approve to confirm
+        approveReset();
+        depositReset();
+        recordMutation.reset();
+
         // Store amount for later steps
         setDepositAmount(amount);
 
@@ -121,7 +135,7 @@ export function useDeposit() {
         throw error;
       }
     },
-    [address, approveWrite]
+    [address, approveWrite, approveReset, depositReset, recordMutation]
   );
 
   return {

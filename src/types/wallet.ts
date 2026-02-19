@@ -54,7 +54,7 @@ export interface Transaction {
  * Deposit request payload
  */
 export interface DepositRequest {
-  amount: string; // Amount in token units (not wei)
+  amount: number; // Amount in token units (not wei) - must be number for backend validation
   tokenType: TokenType;
   txHash: string; // Blockchain transaction hash
 }

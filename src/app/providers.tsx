@@ -3,13 +3,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RainbowKitProvider } from '@rainbow-me/rainbowkit';
 import { WagmiProvider } from 'wagmi';
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useState } from 'react';
 import { config } from '@/lib/web3/wagmi-config';
+import { useWalletSync } from '@/hooks/useWalletSync';
 
 import '@rainbow-me/rainbowkit/styles.css';
 
+// Inner component that uses Wagmi hooks - must be inside WagmiProvider
+function WalletSyncProvider({ children }: { children: ReactNode }) {
+  useWalletSync();
+  return <>{children}</>;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
-  const [isMounted, setIsMounted] = useState(false);
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -22,19 +28,12 @@ export function Providers({ children }: { children: ReactNode }) {
       })
   );
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // Prevent SSR hydration issues with WalletConnect
-  if (!isMounted) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
-  }
-
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider>{children}</RainbowKitProvider>
+        <RainbowKitProvider>
+          <WalletSyncProvider>{children}</WalletSyncProvider>
+        </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );

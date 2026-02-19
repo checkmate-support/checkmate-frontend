@@ -23,6 +23,7 @@ export default function GamePage() {
   const [showGameOver, setShowGameOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [isResigning, setIsResigning] = useState(false);
 
   useEffect(() => {
     if (!userId) {
@@ -80,6 +81,12 @@ export default function GamePage() {
     return minutes * 60 * 1000; // Convert to milliseconds
   };
 
+  const handleResign = () => {
+    if (isResigning || gameState?.status !== 'IN_PROGRESS') return;
+    setIsResigning(true);
+    resign();
+  };
+
   const handleOfferDraw = () => {
     offerDraw();
     setShowDrawOffer(true);
@@ -102,10 +109,11 @@ export default function GamePage() {
     }
   }, [mounted, userId, router]);
 
-  // Show game over modal when game ends
+  // Show game over modal when game ends and reset resign guard
   useEffect(() => {
-    if (gameState?.status === 'COMPLETED' && !showGameOver) {
-      setShowGameOver(true);
+    if (gameState?.status === 'COMPLETED') {
+      if (!showGameOver) setShowGameOver(true);
+      setIsResigning(false);
     }
   }, [gameState?.status, showGameOver]);
 
@@ -294,11 +302,11 @@ export default function GamePage() {
               {/* Game Controls */}
               <div className="space-y-2">
                 <button
-                  onClick={resign}
-                  disabled={gameState?.status !== 'IN_PROGRESS'}
+                  onClick={handleResign}
+                  disabled={isResigning || gameState?.status !== 'IN_PROGRESS'}
                   className="w-full px-4 py-3 bg-red-600 hover:bg-red-500 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Resign
+                  {isResigning ? 'Resigning...' : 'Resign'}
                 </button>
                 {gameState?.type === 'PVP' && (
                   <button
@@ -382,11 +390,11 @@ export default function GamePage() {
         {/* Bottom Controls - Sticky */}
         <div className="bg-zinc-900 border-t border-zinc-700 p-4 flex gap-2">
           <button
-            onClick={resign}
-            disabled={!gameState || gameState.status !== 'IN_PROGRESS'}
+            onClick={handleResign}
+            disabled={isResigning || !gameState || gameState.status !== 'IN_PROGRESS'}
             className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-500 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Resign
+            {isResigning ? 'Resigning...' : 'Resign'}
           </button>
           {gameState?.type === 'PVP' && (
             <button

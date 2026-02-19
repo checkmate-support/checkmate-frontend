@@ -35,12 +35,12 @@ export const TOKEN_ADDRESSES = {
  */
 export const CONTRACT_ADDRESSES = {
   [CHAIN_IDS.BASE_SEPOLIA]: {
-    ESCROW: '0x4AB3B2F79c0b1d2e6B01264Fc5e8B3971d40C763',
+    ESCROW: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x941f66D8B47d7A6B2ccfC64671fF55E0cD0Bc6C7') as `0x${string}`,
   },
   [CHAIN_IDS.BASE_MAINNET]: {
-    ESCROW: '', // Will be deployed later
+    ESCROW: '' as `0x${string}`, // Will be deployed later
   },
-} as const;
+};
 
 /**
  * USDC Token Decimals

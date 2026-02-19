@@ -59,4 +59,24 @@ export const walletApi = {
     const response = await apiClient.get<TransactionResponse>(`/wallet/transactions/${id}`);
     return response.data.data;
   },
+
+  /**
+   * Connect wallet to account - verifies signature and saves wallet address
+   */
+  connectWallet: async (data: {
+    walletAddress: string;
+    message: string;
+    signature: string;
+  }): Promise<{ success: boolean; walletAddress: string }> => {
+    const response = await apiClient.post('/wallet/connect', data);
+    return response.data.data;
+  },
+
+  /**
+   * Check if wallet is connected in backend
+   */
+  getWalletConnected: async (): Promise<{ connected: boolean; walletAddress: string | null }> => {
+    const response = await apiClient.get('/wallet/connected');
+    return response.data.data;
+  },
 };

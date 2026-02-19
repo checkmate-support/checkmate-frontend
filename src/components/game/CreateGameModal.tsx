@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation } from '@tanstack/react-query';
 import { gameApi, CreateGameDto } from '@/lib/api/game';
@@ -22,7 +22,7 @@ interface CreateGameModalProps {
 
 export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: CreateGameModalProps) {
   const router = useRouter();
-  const { isConnected } = useAccount();
+  const { isConnected, address } = useAccount();
   const { escrow, wallet, refetchEscrow } = useBalance();
   const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess } = useDeposit();
   const { data: entryFeePresets = [3, 10, 15], isLoading: presetsLoading } = useEntryFeePresets();
@@ -119,6 +119,11 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
 
       // For PAID games, trigger payment first
       if (needsPayment) {
+        if (!address) {
+          setShowWalletWarning(true);
+          onRequestWalletConnect?.();
+          return;
+        }
         try {
           setPendingGameData(data);
           await deposit(entryFee.toString());
@@ -136,6 +141,11 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
     if (gameType === 'PVP') {
       // For PAID games, handle payment first
       if (needsPayment) {
+        if (!address) {
+          setShowWalletWarning(true);
+          onRequestWalletConnect?.();
+          return;
+        }
         try {
           // Store matchmaking data for after payment
           setPendingGameData({
@@ -160,7 +170,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
+        <React.Fragment key="modal">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -402,12 +412,13 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
               </form>
             </div>
           </motion.div>
-        </>
+        </React.Fragment>
       )}
 
       {/* Matchmaking Queue Modal */}
       {showMatchmaking && userId && (
         <MatchmakingQueue
+          key="matchmaking"
           userId={userId}
           entryFee={gameMode === 'PAID' ? entryFee : 0}
           timeControl={timeControl}
