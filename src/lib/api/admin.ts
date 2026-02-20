@@ -189,4 +189,46 @@ export const adminApi = {
     });
     return response.data;
   },
+
+  // Blockchain Management
+  async getBlockchainStats(): Promise<{
+    success: boolean;
+    data: {
+      collectedFees: string;
+      contractBalance: string;
+    };
+  }> {
+    const response = await api.get('/admin/blockchain/stats');
+    return response.data;
+  },
+
+  async withdrawPlatformFees(): Promise<{
+    success: boolean;
+    data: {
+      txHash: string;
+      amount: string;
+      gasCost: string;
+    };
+    message: string;
+  }> {
+    const response = await api.post('/admin/blockchain/withdraw-fees');
+    return response.data;
+  },
+
+  async getTopEscrowUsers(limit: number = 10): Promise<{
+    success: boolean;
+    data: Array<{
+      rank: number;
+      id: string;
+      username: string;
+      walletAddress: string;
+      escrowBalance: string;
+      joinedAt: string;
+    }>;
+  }> {
+    const response = await api.get('/admin/blockchain/top-users', {
+      params: { limit },
+    });
+    return response.data;
+  },
 };

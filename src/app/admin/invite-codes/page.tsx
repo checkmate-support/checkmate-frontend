@@ -11,7 +11,9 @@ import {
   Users,
   Sparkles,
   X,
-  RefreshCw
+  RefreshCw,
+  DollarSign,
+  UserCircle
 } from 'lucide-react';
 import { inviteCodeApi, InviteCode, InviteCodeStats } from '@/lib/api/invite-code';
 
@@ -156,9 +158,11 @@ export default function AdminInviteCodesPage() {
             <thead className="bg-zinc-800 border-b border-white-20">
               <tr>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Code</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Created By</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Status</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Usage</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Volume</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Total Deposits</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Total Commission</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Created</th>
                 <th className="px-6 py-4 text-right text-sm font-semibold text-white-primary">Actions</th>
               </tr>
@@ -166,13 +170,13 @@ export default function AdminInviteCodesPage() {
             <tbody className="divide-y divide-white-20">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={8} className="px-6 py-12 text-center text-white-60">
                     Loading invite codes...
                   </td>
                 </tr>
               ) : codes.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center">
+                  <td colSpan={8} className="px-6 py-12 text-center">
                     <Sparkles className="w-12 h-12 text-white-60 mx-auto mb-3" />
                     <p className="text-white-60 mb-2">No invite codes yet</p>
                     <button
@@ -208,6 +212,16 @@ export default function AdminInviteCodesPage() {
                             <Copy className="w-4 h-4 text-white-60" />
                           )}
                         </button>
+                      </div>
+                    </td>
+
+                    {/* Created By */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <UserCircle className="w-4 h-4 text-white-60" />
+                        <span className="text-sm text-white-primary">
+                          {code.createdByAdmin?.username || 'Unknown'}
+                        </span>
                       </div>
                     </td>
 
@@ -248,17 +262,26 @@ export default function AdminInviteCodesPage() {
                       )}
                     </td>
 
-                    {/* Volume (Free Games Granted) */}
+                    {/* Total Deposits */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-gold-accent" />
-                        <span className="text-sm text-white-primary">
-                          {code.usedCount * 5} free games
+                        <DollarSign className="w-4 h-4 text-green-500" />
+                        <span className="text-sm font-semibold text-white-primary">
+                          {code.totalDeposits ? `$${parseFloat(code.totalDeposits).toFixed(2)}` : '$0.00'}
                         </span>
                       </div>
-                      <p className="text-xs text-white-60 mt-1">
-                        {code._count?.usedByUsers || 0} users
-                      </p>
+                      <p className="text-xs text-white-60 mt-1">USDC deposits</p>
+                    </td>
+
+                    {/* Total Commission */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-gold-accent" />
+                        <span className="text-sm font-semibold text-white-primary">
+                          {code.totalCommission ? `$${parseFloat(code.totalCommission).toFixed(2)}` : '$0.00'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-white-60 mt-1">Platform fees</p>
                     </td>
 
                     {/* Created Date */}

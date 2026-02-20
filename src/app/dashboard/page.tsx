@@ -45,7 +45,7 @@ function DashboardPageContent() {
   const router = useRouter();
   const { address, isConnected } = useAccount();
   const { openConnectModal } = useConnectModal();
-  const { backend, escrow, isLoading: balanceLoading } = useBalance();
+  const { backend, escrow, wallet, isLoading: balanceLoading } = useBalance();
   const [user, setUser] = useState<UserResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
@@ -198,7 +198,7 @@ function DashboardPageContent() {
         {/* Hero CTA - Responsive Mobile (Figma) + Desktop (Custom) */}
         <HeroCTA
           username={user.username}
-          usdcBalance={backend.usdc || '0.00'}
+          usdcBalance={wallet.usdc || '0.00'}
           escrowBalance={escrow.usdc}
           isConnected={isConnected}
           address={address}

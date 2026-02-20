@@ -20,6 +20,11 @@ export interface InviteCode {
   createdAt: string;
   expiresAt: string | null;
   createdByAdminId: string | null;
+  totalDeposits?: string;
+  totalCommission?: string;
+  createdByAdmin?: {
+    username: string;
+  };
   _count?: {
     usedByUsers: number;
   };

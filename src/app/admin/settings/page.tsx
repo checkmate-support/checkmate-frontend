@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/lib/api/settings';
+import { adminApi } from '@/lib/api/admin';
 import { motion } from 'framer-motion';
-import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon } from 'lucide-react';
+import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -69,6 +70,28 @@ export default function AdminSettingsPage() {
       // Refetch blockchain fee to show updated value
       queryClient.invalidateQueries({ queryKey: ['blockchainPlatformFee'] });
       queryClient.invalidateQueries({ queryKey: ['platformSettings'] });
+    },
+  });
+
+  // Blockchain contract stats
+  const { data: blockchainStats, refetch: refetchBlockchainStats } = useQuery({
+    queryKey: ['blockchainStats'],
+    queryFn: () => adminApi.getBlockchainStats(),
+    refetchInterval: 30_000, // Refetch every 30 seconds
+  });
+
+  // Top escrow users
+  const { data: topUsersData } = useQuery({
+    queryKey: ['topEscrowUsers'],
+    queryFn: () => adminApi.getTopEscrowUsers(10),
+    refetchInterval: 30_000,
+  });
+
+  // Withdraw platform fees mutation
+  const withdrawFeesMutation = useMutation({
+    mutationFn: () => adminApi.withdrawPlatformFees(),
+    onSuccess: () => {
+      refetchBlockchainStats();
     },
   });
 
@@ -337,6 +360,115 @@ export default function AdminSettingsPage() {
             )}
           </motion.div>
         )}
+      </motion.div>
+
+      {/* 3. Blockchain Contract Management Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="bg-zinc-900 border border-white-20 rounded-xl p-6"
+      >
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-blue-500/10 rounded-lg">
+            <Wallet className="w-5 h-5 text-blue-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-white-primary">Blockchain Contract Management</h2>
+            <p className="text-sm text-white-60">Monitor and manage smart contract funds</p>
+          </div>
+        </div>
+
+        {/* Contract Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div className="p-4 bg-zinc-800 rounded-lg border border-white-10">
+            <p className="text-sm text-white-60 mb-1">Platform Fees Collected</p>
+            <p className="text-2xl font-bold text-gold-accent">
+              {blockchainStats?.data.collectedFees || '0'} USDC
+            </p>
+          </div>
+          <div className="p-4 bg-zinc-800 rounded-lg border border-white-10">
+            <p className="text-sm text-white-60 mb-1">Contract Total Balance</p>
+            <p className="text-2xl font-bold text-white-primary">
+              {blockchainStats?.data.contractBalance || '0'} USDC
+            </p>
+          </div>
+        </div>
+
+        {/* Withdraw Button */}
+        <button
+          onClick={() => withdrawFeesMutation.mutate()}
+          disabled={withdrawFeesMutation.isPending || parseFloat(blockchainStats?.data.collectedFees || '0') === 0}
+          className="w-full md:w-auto px-6 py-3 bg-gold-accent text-black-primary hover:bg-gold-accent/90 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-semibold transition-all flex items-center justify-center gap-2"
+        >
+          {withdrawFeesMutation.isPending ? (
+            <>
+              <RefreshCw className="w-4 h-4 animate-spin" />
+              Withdrawing...
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" />
+              Withdraw Platform Fees
+            </>
+          )}
+        </button>
+
+        {/* Success Message with TX Hash */}
+        {withdrawFeesMutation.isSuccess && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="mt-4 p-4 bg-green-500/10 border border-green-500/30 rounded-lg"
+          >
+            <p className="text-green-400 text-sm mb-2">
+              Successfully withdrawn {withdrawFeesMutation.data.data.amount} USDC
+            </p>
+            <a
+              href={`https://sepolia.basescan.org/tx/${withdrawFeesMutation.data.data.txHash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-blue-400 hover:underline flex items-center gap-1"
+            >
+              View on Basescan
+              <LinkIcon className="w-3 h-3" />
+            </a>
+          </motion.div>
+        )}
+
+        {/* Top 10 Users */}
+        <div className="mt-8">
+          <div className="flex items-center gap-2 mb-4">
+            <Users className="w-5 h-5 text-white-60" />
+            <h3 className="text-lg font-semibold text-white-primary">Top 10 Users by Escrow Balance</h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-white-10">
+                <tr className="text-white-60">
+                  <th className="text-left py-2">#</th>
+                  <th className="text-left py-2">Username</th>
+                  <th className="text-left py-2">Wallet Address</th>
+                  <th className="text-right py-2">Escrow Balance</th>
+                </tr>
+              </thead>
+              <tbody className="text-white-primary">
+                {topUsersData?.data.map((user) => (
+                  <tr key={user.id} className="border-b border-white-10 hover:bg-white-5">
+                    <td className="py-3">{user.rank}</td>
+                    <td className="py-3 font-medium">{user.username}</td>
+                    <td className="py-3 font-mono text-xs text-white-60">
+                      {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
+                    </td>
+                    <td className="py-3 text-right font-semibold text-gold-accent">
+                      {parseFloat(user.escrowBalance).toFixed(2)} USDC
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </motion.div>
     </div>
   );
