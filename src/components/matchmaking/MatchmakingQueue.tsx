@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { matchmakingApi, MatchFoundEvent } from '@/lib/api/matchmaking';
+import { matchmakingApi, MatchFoundEvent, MatchmakingTimeoutEvent } from '@/lib/api/matchmaking';
 import { Loader2, X } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 
@@ -56,6 +56,13 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       }, 500);
     });
 
+    newSocket.on('matchmakingTimeout', (data: MatchmakingTimeoutEvent) => {
+      console.log('Matchmaking timeout:', data);
+      setIsSearching(false);
+      alert(`No match found after ${data.retriesAttempted} attempts. Please try again.`);
+      onCancel();
+    });
+
     newSocket.on('disconnect', () => {
       console.log('Disconnected from matchmaking socket');
     });
@@ -77,18 +84,36 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       matchmakingApi.joinQueue({
         entryFee,
         timeControl,
-      }).catch(error => {
-        console.error('Failed to join matchmaking queue:', error);
-        onCancel();
-      });
+      })
+        .then(response => {
+          if (response.alreadyInQueue) {
+            console.log('Already in matchmaking queue, continuing search');
+          } else {
+            console.log('Successfully joined matchmaking queue');
+          }
+        })
+        .catch(error => {
+          console.error('Failed to join matchmaking queue:', error);
+          onCancel();
+        });
     }
   }, [isAuthenticated, entryFee, timeControl, onCancel]);
 
-  // Poll queue status every 2 seconds
+  // Poll queue status every 2 seconds and validate user is still in queue
   useEffect(() => {
     const pollStatus = async () => {
       try {
         const status = await matchmakingApi.getStatus();
+
+        // If user was removed from queue without notification, close modal
+        if (!status.inQueue && isSearching) {
+          console.warn('User removed from queue without notification');
+          setIsSearching(false);
+          alert('You were removed from the matchmaking queue. Please try again.');
+          onCancel();
+          return;
+        }
+
         if (status.position !== undefined) {
           setQueuePosition(status.position);
         }
@@ -101,7 +126,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     const interval = setInterval(pollStatus, 2000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [isSearching, onCancel]);
 
   const handleCancel = async () => {
     try {

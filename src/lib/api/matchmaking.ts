@@ -11,6 +11,13 @@ export interface QueueStatusResponse {
   estimatedWaitTime?: number;
 }
 
+export interface JoinQueueResponse {
+  message: string;
+  alreadyInQueue: boolean;
+  entryFee: number;
+  timeControl: string;
+}
+
 export interface MatchFoundEvent {
   gameId: string;
   opponent: {
@@ -19,12 +26,20 @@ export interface MatchFoundEvent {
   };
 }
 
+export interface MatchmakingTimeoutEvent {
+  reason: string;
+  entryFee: number;
+  timeControl: string;
+  retriesAttempted: number;
+}
+
 export const matchmakingApi = {
   /**
    * Join the matchmaking queue
    */
-  async joinQueue(data: JoinQueueDto): Promise<void> {
-    await apiClient.post('/matchmaking/join', data);
+  async joinQueue(data: JoinQueueDto): Promise<JoinQueueResponse> {
+    const response = await apiClient.post('/matchmaking/join', data);
+    return response.data;
   },
 
   /**
