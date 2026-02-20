@@ -24,7 +24,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const router = useRouter();
   const { isConnected, address } = useAccount();
   const { escrow, wallet, refetchEscrow } = useBalance();
-  const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess } = useDeposit();
+  const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess, isEthBalanceLow } = useDeposit();
   const { data: entryFeePresets = [3, 10, 15], isLoading: presetsLoading } = useEntryFeePresets();
   const [gameType, setGameType] = useState<'PVP' | 'COMPUTER'>('PVP');
   const [gameMode, setGameMode] = useState<'FREE' | 'PAID'>('FREE');
@@ -354,6 +354,45 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                         <p className="text-white-80 text-xs">
                           You'll need to approve and deposit {entryFee} USDC to escrow to create
                           this paid game. Click "Pay & Create Game" to continue.
+                        </p>
+                      </motion.div>
+                    )}
+
+                    {/* Gas Fee Warning */}
+                    {gameMode === 'PAID' && isConnected && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className={`mt-3 p-3 rounded-lg ${
+                          isEthBalanceLow
+                            ? 'bg-red-500/10 border border-red-500/30'
+                            : 'bg-blue-500/10 border border-blue-500/30'
+                        }`}
+                      >
+                        <p className={`text-sm font-medium mb-1 ${isEthBalanceLow ? 'text-red-500' : 'text-blue-400'}`}>
+                          {isEthBalanceLow ? '⚠️ Low ETH Balance' : 'ℹ️ Gas Fees Required'}
+                        </p>
+                        <p className="text-white-80 text-xs">
+                          {isEthBalanceLow ? (
+                            <>
+                              You need ETH in your wallet to pay for gas fees (~$0.01-0.10 per transaction).
+                              Your current balance: <span className="font-semibold">{wallet.ethFormatted}</span>
+                              <br />
+                              <a
+                                href="https://www.alchemy.com/faucets/base-sepolia"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-400 hover:text-blue-300 underline mt-1 inline-block"
+                              >
+                                Get free testnet ETH from faucet →
+                              </a>
+                            </>
+                          ) : (
+                            <>
+                              Transactions require ETH for gas fees (~$0.01-0.10).
+                              Your current balance: <span className="font-semibold">{wallet.ethFormatted}</span>
+                            </>
+                          )}
                         </p>
                       </motion.div>
                     )}

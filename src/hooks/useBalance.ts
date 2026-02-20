@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useAccount, useReadContract } from 'wagmi';
+import { useAccount, useReadContract, useBalance as useWagmiBalance } from 'wagmi';
 import { formatUnits } from 'viem';
 import { walletApi } from '@/lib/api/wallet';
 import { ESCROW_CONTRACT, USDC_CONTRACT } from '@/lib/web3/contracts';
@@ -49,6 +49,15 @@ export function useBalance() {
     },
   });
 
+  // Blockchain balance - Native ETH
+  const { data: ethBalance, refetch: refetchETH } = useWagmiBalance({
+    address: address,
+    query: {
+      enabled: isConnected && !!address,
+      refetchInterval: 15_000, // poll every 15s to keep ETH balance fresh
+    },
+  });
+
   // Format blockchain balances
   const escrowBalanceFormatted = escrowBalance
     ? formatUnits(escrowBalance as bigint, USDC_DECIMALS)
@@ -58,9 +67,16 @@ export function useBalance() {
     ? formatUnits(usdcBalance as bigint, USDC_DECIMALS)
     : '0';
 
+  const ethWalletBalanceFormatted = ethBalance
+    ? formatUnits(ethBalance.value, 18) // ETH has 18 decimals
+    : '0';
+
+  // Check if ETH balance is low (< 0.001 ETH for gas)
+  const isEthBalanceLow = ethBalance ? ethBalance.value < BigInt('1000000000000000') : true; // < 0.001 ETH
+
   // Refetch all balances
   const refetchAll = async () => {
-    await Promise.all([refetchBackend(), refetchEscrow(), refetchUSDC()]);
+    await Promise.all([refetchBackend(), refetchEscrow(), refetchUSDC(), refetchETH()]);
   };
 
   return {
@@ -79,8 +95,11 @@ export function useBalance() {
 
     // Wallet balance (direct from wallet)
     wallet: {
+      eth: ethWalletBalanceFormatted,
+      ethFormatted: `${parseFloat(ethWalletBalanceFormatted).toFixed(4)} ETH`,
       usdc: usdcWalletBalanceFormatted,
       usdcFormatted: `${usdcWalletBalanceFormatted} USDC`,
+      isEthBalanceLow,
     },
 
     // Loading state
@@ -92,5 +111,6 @@ export function useBalance() {
     refetchBackend,
     refetchEscrow,
     refetchUSDC,
+    refetchETH,
   };
 }

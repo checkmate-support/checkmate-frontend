@@ -16,10 +16,11 @@ import { USDC_DECIMALS } from '@/lib/web3/constants';
  */
 export function useDeposit() {
   const { address } = useAccount();
-  const { refetchEscrow, refetchUSDC } = useBalance();
+  const { refetchEscrow, refetchUSDC, wallet } = useBalance();
   const [depositStep, setDepositStep] = useState<'idle' | 'approving' | 'depositing' | 'recording'>('idle');
   const [depositAmount, setDepositAmount] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
+  const [ethBalanceError, setEthBalanceError] = useState<string | null>(null);
 
   // Step 1: Approve USDC
   const {
@@ -109,6 +110,16 @@ export function useDeposit() {
         throw new Error('Wallet not connected');
       }
 
+      // Check ETH balance for gas fees
+      setEthBalanceError(null);
+      if (wallet.isEthBalanceLow) {
+        const error = new Error(
+          'Insufficient ETH for gas fees. You need at least 0.001 ETH in your wallet to pay for transaction fees. Get free testnet ETH from https://www.alchemy.com/faucets/base-sepolia'
+        );
+        setEthBalanceError(error.message);
+        throw error;
+      }
+
       const amountInUnits = parseUnits(amount, USDC_DECIMALS);
 
       try {
@@ -135,8 +146,29 @@ export function useDeposit() {
         throw error;
       }
     },
-    [address, approveWrite, approveReset, depositReset, recordMutation]
+    [address, approveWrite, approveReset, depositReset, recordMutation, wallet.isEthBalanceLow]
   );
+
+  // Enhanced error handling
+  const getErrorMessage = (error: any): string | null => {
+    if (ethBalanceError) return ethBalanceError;
+    if (!error) return null;
+
+    const errorMessage = error.message || error.toString();
+
+    // Check for common gas-related errors
+    if (
+      errorMessage.includes('insufficient funds') ||
+      errorMessage.includes('INSUFFICIENT_FUNDS') ||
+      errorMessage.includes('gas required exceeds allowance')
+    ) {
+      return 'Insufficient ETH for gas fees. Get free testnet ETH from https://www.alchemy.com/faucets/base-sepolia';
+    }
+
+    return errorMessage;
+  };
+
+  const finalError = approveError || depositError || recordMutation.error;
 
   return {
     deposit,
@@ -148,7 +180,9 @@ export function useDeposit() {
       isDepositConfirming ||
       recordMutation.isPending,
     isSuccess: isDepositConfirmed && recordMutation.isSuccess,
-    error: approveError || depositError || recordMutation.error,
+    error: finalError,
+    errorMessage: getErrorMessage(finalError),
+    isEthBalanceLow: wallet.isEthBalanceLow,
     depositStep,
     txHash,
     approveHash,

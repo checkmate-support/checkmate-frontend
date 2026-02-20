@@ -12,7 +12,12 @@ const faqs = [
   {
     question: 'What cryptocurrencies can I use?',
     answer:
-      'We currently support ETH, USDC, and USDT for deposits and withdrawals. All entry fees and prize payouts are handled in your chosen cryptocurrency.',
+      'Entry fees and prizes are paid in USDC. You also need ETH in your wallet to pay for blockchain gas fees (approximately $0.01-$0.10 per transaction). On our testnet, you can get free ETH from faucets.',
+  },
+  {
+    question: 'What are gas fees and why do I need ETH?',
+    answer:
+      'Gas fees are small transaction costs required by the blockchain network to process your deposits and withdrawals. Even though you pay entry fees in USDC, you need ETH to cover these gas fees. Think of it like paying for shipping - the product costs USDC, but shipping (gas) costs ETH. For Base Sepolia testnet, you can get free ETH from https://www.alchemy.com/faucets/base-sepolia',
   },
   {
     question: 'How are games kept fair?',

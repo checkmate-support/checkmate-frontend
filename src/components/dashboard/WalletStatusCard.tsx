@@ -6,7 +6,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useAccount } from 'wagmi';
 import { useBalance } from '@/hooks/useBalance';
 import { Wallet, ChevronDown } from '@/components/icons';
-import { ArrowDownToLine } from 'lucide-react';
+import { ArrowDownToLine, AlertTriangle } from 'lucide-react';
 import { WithdrawModal } from '@/components/wallet/WithdrawModal';
 
 interface WalletStatusCardProps {
@@ -15,7 +15,7 @@ interface WalletStatusCardProps {
 
 export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
   const { address, isConnected, chain } = useAccount();
-  const { backend, escrow, isLoading } = useBalance();
+  const { backend, escrow, wallet, isLoading } = useBalance();
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
 
   if (!isConnected) {
@@ -98,23 +98,55 @@ export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
             <div className="h-4 bg-white/10 rounded mb-2" />
             <div className="h-6 bg-white/10 rounded" />
           </div>
+          <div className="animate-pulse">
+            <div className="h-4 bg-white/10 rounded mb-2" />
+            <div className="h-6 bg-white/10 rounded" />
+          </div>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-3 gap-3 mb-4">
             <div>
               <p className="text-xs text-white-60 mb-1">Database Balance</p>
-              <p className="text-lg font-bold text-white-primary">
+              <p className="text-sm font-bold text-white-primary">
                 {backend.usdc || '0.00'} USDC
               </p>
             </div>
             <div>
               <p className="text-xs text-white-60 mb-1">Escrow Balance</p>
-              <p className="text-lg font-bold text-gold-accent">
+              <p className="text-sm font-bold text-gold-accent">
                 {escrow.usdc || '0.00'} USDC
               </p>
             </div>
+            <div>
+              <div className="flex items-center gap-1 mb-1">
+                <p className="text-xs text-white-60">Wallet ETH</p>
+                {wallet.isEthBalanceLow && (
+                  <AlertTriangle className="w-3 h-3 text-red-500" />
+                )}
+              </div>
+              <p className={`text-sm font-bold ${wallet.isEthBalanceLow ? 'text-red-500' : 'text-blue-400'}`}>
+                {wallet.ethFormatted || '0.0000 ETH'}
+              </p>
+            </div>
           </div>
+
+          {/* Low ETH Warning */}
+          {wallet.isEthBalanceLow && (
+            <div className="mb-3 p-2 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <p className="text-xs text-red-500 font-medium">
+                Low ETH balance. You need ETH for gas fees.{' '}
+                <a
+                  href="https://www.alchemy.com/faucets/base-sepolia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-red-400"
+                >
+                  Get free ETH →
+                </a>
+              </p>
+            </div>
+          )}
 
           {/* Withdraw Button */}
           <button
