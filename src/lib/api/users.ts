@@ -33,7 +33,29 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export interface LeaderboardPlayer {
+  rank: number;
+  id: string;
+  username: string;
+  wins: number;
+  totalGames: number;
+  winRate: number;
+}
+
+export interface LeaderboardResponse {
+  players: LeaderboardPlayer[];
+  totalPlayers: number;
+}
+
 export const usersApi = {
+  /**
+   * Get leaderboard (top players by win rate)
+   */
+  getLeaderboard: async (): Promise<LeaderboardResponse> => {
+    const response = await apiClient.get('/users/leaderboard');
+    return response.data;
+  },
+
   /**
    * Get current user profile
    */

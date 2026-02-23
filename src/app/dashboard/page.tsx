@@ -7,6 +7,7 @@ import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { authApi, UserResponse } from '@/lib/api/auth';
 import { useBalance } from '@/hooks/useBalance';
 import { useGameHistory } from '@/hooks/useGameHistory';
+import { useLeaderboard } from '@/hooks/useLeaderboard';
 import { transformGameHistory } from '@/lib/utils/gameTransform';
 import { motion } from 'framer-motion';
 import { CreateGameModal } from '@/components/game/CreateGameModal';
@@ -50,6 +51,7 @@ function DashboardPageContent() {
   const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
   const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5);
+  const { data: leaderboardData, isLoading: leaderboardLoading } = useLeaderboard();
 
   const handleWalletConnect = () => {
     if (openConnectModal) {
@@ -106,24 +108,16 @@ function DashboardPageContent() {
     ? transformGameHistory(historyData.games, user.id)
     : [];
 
-  const mockLeaderboard: Array<{
-    rank: number;
-    username: string;
-    winRate: number;
-    totalGames: number;
-    isCurrentUser?: boolean;
-  }> = [
-    { rank: 1, username: 'ChessMaster', winRate: 92, totalGames: 150 },
-    { rank: 2, username: 'QueenGambit', winRate: 88, totalGames: 135 },
-    { rank: 3, username: 'KnightRider', winRate: 85, totalGames: 120 },
-    { rank: 4, username: 'BishopBlitz', winRate: 82, totalGames: 108 },
-    { rank: 5, username: 'RookieRush', winRate: 78, totalGames: 95 },
-    { rank: 6, username: 'PawnStorm', winRate: 75, totalGames: 82 },
-    { rank: 7, username: 'CastleKing', winRate: 72, totalGames: 76 },
-    { rank: 8, username: 'CheckmateQueen', winRate: 70, totalGames: 68 },
-    { rank: 9, username: 'EndgameBoss', winRate: 68, totalGames: 55 },
-    { rank: 10, username: 'TacticMaster', winRate: 65, totalGames: 50 },
-  ];
+  // Transform leaderboard data and highlight current user
+  const leaderboardPlayers = leaderboardData?.players.map((player) => ({
+    ...player,
+    isCurrentUser: player.id === user?.id,
+  })) || [];
+
+  // Find current user's rank if they're not in top 10
+  const currentUserRank = leaderboardData?.players.find(
+    (player) => player.id === user?.id
+  )?.rank;
 
   const handleLogout = () => {
     authApi.logout();
@@ -241,9 +235,9 @@ function DashboardPageContent() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <GameHistoryCard games={recentGames} loading={historyLoading} />
           <LeaderboardCard
-            players={mockLeaderboard}
-            currentUserRank={undefined}
-            loading={false}
+            players={leaderboardPlayers}
+            currentUserRank={currentUserRank && currentUserRank > 10 ? currentUserRank : undefined}
+            loading={leaderboardLoading}
           />
         </div>
       </main>
