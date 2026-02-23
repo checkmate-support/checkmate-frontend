@@ -130,6 +130,12 @@ function DashboardPageContent() {
     router.push('/');
   };
 
+  // Format USDC balance - remove trailing zeros
+  const formatUSDC = (value: string) => {
+    const num = parseFloat(value || '0');
+    return num % 1 === 0 ? num.toString() : num.toFixed(2);
+  };
+
   return (
     <div className="min-h-screen bg-black-primary">
       {/* Header */}
@@ -198,11 +204,12 @@ function DashboardPageContent() {
         {/* Hero CTA - Responsive Mobile (Figma) + Desktop (Custom) */}
         <HeroCTA
           username={user.username}
-          usdcBalance={wallet.usdc || '0.00'}
-          escrowBalance={escrow.usdc}
+          usdcBalance={formatUSDC(wallet.usdc)}
+          escrowBalance={formatUSDC(escrow.usdc)}
           isConnected={isConnected}
           address={address}
           onFindGame={() => setShowCreateGame(true)}
+          onConnectWallet={handleWalletConnect}
         />
 
         {/* Stats Overview Grid - Only show if user has played games */}

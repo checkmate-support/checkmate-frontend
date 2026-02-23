@@ -13,6 +13,7 @@ interface HeroCTAProps {
   isConnected?: boolean;
   address?: string;
   onFindGame: () => void;
+  onConnectWallet?: () => void;
 }
 
 export function HeroCTA({
@@ -22,6 +23,7 @@ export function HeroCTA({
   isConnected,
   address,
   onFindGame,
+  onConnectWallet,
 }: HeroCTAProps) {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const escrowBalanceNum = parseFloat(escrowBalance || "0");
@@ -57,38 +59,56 @@ export function HeroCTA({
               </p>
             </div>
 
-            {/* Balance Info */}
+            {/* Balance Info or Connect Wallet */}
             <div className="flex flex-col gap-0.5 items-end">
-              <p className="text-[#666] text-[12px] leading-[16px] font-lato font-normal text-right">
-                Your balance
-              </p>
-              <div className="bg-[#525252] px-2 py-0.5 rounded-full flex items-center gap-1">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <circle
-                    cx="6"
-                    cy="6"
-                    r="5.375"
-                    stroke="#ECECEC"
-                    strokeWidth="1.25"
-                  />
-                  <path
-                    d="M6 2.5V9.5M8.5 4H5.25C4.83579 4 4.5 4.33579 4.5 4.75C4.5 5.16421 4.83579 5.5 5.25 5.5H6.75C7.16421 5.5 7.5 5.83579 7.5 6.25C7.5 6.66421 7.16421 7 6.75 7H4.5"
-                    stroke="#ECECEC"
-                    strokeWidth="1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <span className="text-[#ECECEC] text-[18px] leading-[27px] font-lato font-medium">
-                  ${usdcBalance}
-                </span>
-              </div>
+              {!isConnected ? (
+                <>
+                  <p className="text-[#666] text-[12px] leading-[16px] font-lato font-normal text-right">
+                    Wallet Status
+                  </p>
+                  <button
+                    onClick={onConnectWallet}
+                    className="bg-[#F0AE58] hover:bg-[#F0AE58]/90 px-3 py-1 rounded-full transition-all"
+                  >
+                    <span className="text-[#212123] text-[14px] leading-[20px] font-lato font-semibold">
+                      Connect Wallet
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-[#666] text-[12px] leading-[16px] font-lato font-normal text-right">
+                    Your balance
+                  </p>
+                  <div className="bg-[#525252] px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="6"
+                        cy="6"
+                        r="5.375"
+                        stroke="#ECECEC"
+                        strokeWidth="1.25"
+                      />
+                      <path
+                        d="M6 2.5V9.5M8.5 4H5.25C4.83579 4 4.5 4.33579 4.5 4.75C4.5 5.16421 4.83579 5.5 5.25 5.5H6.75C7.16421 5.5 7.5 5.83579 7.5 6.25C7.5 6.66421 7.16421 7 6.75 7H4.5"
+                        stroke="#ECECEC"
+                        strokeWidth="1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="text-[#ECECEC] text-[18px] leading-[27px] font-lato font-medium">
+                      ${usdcBalance}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -151,27 +171,43 @@ export function HeroCTA({
                 </div>
               </div>
 
-              {/* Right: Balance Info */}
+              {/* Right: Balance Info or Connect Wallet */}
               <div className="text-left sm:text-right">
-                <p className="text-xs text-white-60 mb-2 uppercase tracking-wide">
-                  Your Balance
-                </p>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 sm:justify-end">
-                    <span className="text-xs text-white-60">Wallet:</span>
-                    <span className="text-lg font-bold text-gold-accent">
-                      {usdcBalance} USDC
-                    </span>
-                  </div>
-                  {escrowBalance && (
-                    <div className="flex items-center gap-2 sm:justify-end">
-                      <span className="text-xs text-white-60">Escrow:</span>
-                      <span className="text-lg font-bold text-green-500">
-                        {escrowBalance} USDC
-                      </span>
+                {!isConnected ? (
+                  <>
+                    <p className="text-xs text-white-60 mb-2 uppercase tracking-wide">
+                      Wallet Status
+                    </p>
+                    <button
+                      onClick={onConnectWallet}
+                      className="px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all shadow-lg"
+                    >
+                      Connect Wallet
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-white-60 mb-2 uppercase tracking-wide">
+                      Your Balance
+                    </p>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 sm:justify-end">
+                        <span className="text-xs text-white-60">Wallet:</span>
+                        <span className="text-lg font-bold text-gold-accent">
+                          {usdcBalance} USDC
+                        </span>
+                      </div>
+                      {escrowBalance && (
+                        <div className="flex items-center gap-2 sm:justify-end">
+                          <span className="text-xs text-white-60">Escrow:</span>
+                          <span className="text-lg font-bold text-green-500">
+                            {escrowBalance} USDC
+                          </span>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  </>
+                )}
               </div>
             </div>
 

@@ -10,7 +10,20 @@ import { USDC_DECIMALS } from '@/lib/web3/constants';
  * Fetches user's wallet balance from both blockchain and backend
  */
 export function useBalance() {
-  const { address, isConnected } = useAccount();
+  const { address, isConnected, chain } = useAccount();
+
+  // Chain validation - Base Sepolia Chain ID: 84532
+  const isCorrectChain = chain?.id === 84532;
+
+  // Log chain status for debugging
+  if (isConnected && !isCorrectChain) {
+    console.warn('⚠️ Wrong network detected!', {
+      currentChain: chain?.name,
+      currentChainId: chain?.id,
+      expectedChain: 'Base Sepolia',
+      expectedChainId: 84532,
+    });
+  }
 
   // Backend balance (database)
   const {
@@ -38,16 +51,41 @@ export function useBalance() {
   });
 
   // Blockchain balance - USDC token
-  const { data: usdcBalance, refetch: refetchUSDC } = useReadContract({
+  const {
+    data: usdcBalance,
+    refetch: refetchUSDC,
+    error: usdcError,
+    isLoading: usdcLoading,
+  } = useReadContract({
     address: USDC_CONTRACT.address,
     abi: USDC_CONTRACT.abi,
     functionName: 'balanceOf',
     args: address ? [address] : undefined,
     query: {
-      enabled: isConnected && !!address,
+      enabled: isConnected && !!address && isCorrectChain,
       refetchInterval: 15_000, // poll every 15s to keep wallet USDC balance fresh
+      retry: 3, // Retry 3 times on failure
     },
   });
+
+  // Log USDC balance error
+  if (usdcError) {
+    console.error('❌ USDC Balance Read Error:', usdcError);
+  }
+
+  // Debug log for USDC balance
+  if (isConnected && address) {
+    console.log('🔍 USDC Balance Debug:', {
+      address,
+      chain: chain?.name,
+      chainId: chain?.id,
+      isCorrectChain,
+      usdcBalance: usdcBalance ? usdcBalance.toString() : 'undefined',
+      usdcBalanceType: typeof usdcBalance,
+      isLoading: usdcLoading,
+      hasError: !!usdcError,
+    });
+  }
 
   // Blockchain balance - Native ETH
   const { data: ethBalance, refetch: refetchETH } = useWagmiBalance({
@@ -66,6 +104,15 @@ export function useBalance() {
   const usdcWalletBalanceFormatted = usdcBalance
     ? formatUnits(usdcBalance as bigint, USDC_DECIMALS)
     : '0';
+
+  // Debug log formatted value
+  if (isConnected && address && usdcBalance) {
+    console.log('💰 USDC Formatted Balance:', {
+      raw: usdcBalance.toString(),
+      formatted: usdcWalletBalanceFormatted,
+      decimals: USDC_DECIMALS,
+    });
+  }
 
   const ethWalletBalanceFormatted = ethBalance
     ? formatUnits(ethBalance.value, 18) // ETH has 18 decimals
