@@ -20,6 +20,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
   const [queuePosition, setQueuePosition] = useState<number | null>(null);
   const [isSearching, setIsSearching] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isInQueue, setIsInQueue] = useState(false);
   const hasJoinedQueue = useRef(false);
 
   // Initialize WebSocket connection
@@ -92,6 +93,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
         timeControl,
       })
         .then(response => {
+          setIsInQueue(true);
           if (response.alreadyInQueue) {
             console.log('Already in matchmaking queue, continuing search');
           } else {
@@ -107,6 +109,8 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
 
   // Poll queue status every 2 seconds and validate user is still in queue
   useEffect(() => {
+    if (!isInQueue) return;
+
     const pollStatus = async () => {
       try {
         const status = await matchmakingApi.getStatus();
@@ -132,7 +136,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     const interval = setInterval(pollStatus, 2000);
 
     return () => clearInterval(interval);
-  }, [isSearching, onCancel]);
+  }, [isSearching, isInQueue, onCancel]);
 
   const handleCancel = async () => {
     try {
