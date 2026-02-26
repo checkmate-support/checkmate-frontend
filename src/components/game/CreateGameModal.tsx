@@ -10,6 +10,7 @@ import { useBalance } from '@/hooks/useBalance';
 import { useDeposit } from '@/hooks/useDeposit';
 import { useAccount } from 'wagmi';
 import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
+import { useTimeControlPresets } from '@/hooks/useTimeControlPresets';
 import { getUserIdFromToken } from '@/lib/auth-utils';
 import { VsPlayerIcon, VsComputerIcon, FreeModeIcon, PaidModeIcon } from '@/components/icons';
 import { MatchmakingQueue } from '@/components/matchmaking/MatchmakingQueue';
@@ -26,6 +27,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const { escrow, wallet, refetchEscrow } = useBalance();
   const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess, isEthBalanceLow } = useDeposit();
   const { data: entryFeePresets = [3, 10, 15], isLoading: presetsLoading } = useEntryFeePresets();
+  const { data: timeControlPresets = [3, 5, 10, 30] } = useTimeControlPresets();
   const [gameType, setGameType] = useState<'PVP' | 'COMPUTER'>('PVP');
   const [gameMode, setGameMode] = useState<'FREE' | 'PAID'>('FREE');
   const [timeControl, setTimeControl] = useState('5+0');
@@ -35,6 +37,13 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const [showWalletWarning, setShowWalletWarning] = useState(false);
   const [showMatchmaking, setShowMatchmaking] = useState(false);
   const userId = getUserIdFromToken();
+
+  // Set default time control from presets
+  useEffect(() => {
+    if (timeControlPresets.length > 0) {
+      setTimeControl(`${timeControlPresets[0]}+0`);
+    }
+  }, [timeControlPresets]);
 
   // Check if user has sufficient escrow balance
   const escrowBalanceNum = parseFloat(escrow.usdc || '0');
@@ -407,10 +416,11 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                     onChange={(e) => setTimeControl(e.target.value)}
                     className="w-full px-6 py-4 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
                   >
-                    <option value="3+0">3 mins</option>
-                    <option value="5+0">5 mins</option>
-                    <option value="10+0">10 mins</option>
-                    <option value="30+0">30 mins</option>
+                    {timeControlPresets.map((minutes) => (
+                      <option key={`tc-${minutes}`} value={`${minutes}+0`}>
+                        {minutes} mins
+                      </option>
+                    ))}
                   </select>
                 </div>
 

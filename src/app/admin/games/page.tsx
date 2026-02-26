@@ -9,7 +9,6 @@ import {
   Calendar,
   DollarSign,
   Filter,
-  ExternalLink,
   Crown,
   Circle
 } from 'lucide-react';
@@ -226,13 +225,13 @@ export default function AdminGamesPage() {
             <tbody className="divide-y divide-white-20">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={6} className="px-6 py-12 text-center text-white-60">
                     Loading games...
                   </td>
                 </tr>
               ) : games.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={6} className="px-6 py-12 text-center text-white-60">
                     No games found
                   </td>
                 </tr>
@@ -292,20 +291,21 @@ export default function AdminGamesPage() {
                       <div className="flex items-center gap-2">
                         <DollarSign className="w-4 h-4 text-white-60" />
                         <span className="text-sm text-white-primary">
-                          ${parseFloat(game.entryFee) * 2}
+                          {(parseFloat(game.entryFee) || 0) * 2}
                         </span>
                       </div>
                       <p className="text-xs text-white-60 mt-1">
-                        ${game.entryFee} × 2
+                        {parseFloat(game.entryFee) || 0} x 2
                       </p>
                     </td>
 
                     {/* Platform Fee */}
                     <td className="px-6 py-4">
-                      {parseFloat(game.platformFee) > 0 ? (
+                      {(parseFloat(game.platformFee) || 0) > 0 ? (
                         <div className="flex items-center gap-2">
+                          <DollarSign className="w-4 h-4 text-green-500" />
                           <span className="text-sm text-green-500 font-semibold">
-                            ${game.platformFee}
+                            {game.platformFee}
                           </span>
                         </div>
                       ) : (

@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/lib/api/settings';
 import { adminApi } from '@/lib/api/admin';
 import { motion } from 'framer-motion';
-import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download } from 'lucide-react';
+import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download, Clock } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -23,10 +23,13 @@ export default function AdminSettingsPage() {
     staleTime: 30 * 1000, // Cache for 30 seconds (blockchain data)
   });
 
-  // Local state for entry fee presets form
-  const [entryFeeOption1, setEntryFeeOption1] = useState<number>(3);
-  const [entryFeeOption2, setEntryFeeOption2] = useState<number>(10);
-  const [entryFeeOption3, setEntryFeeOption3] = useState<number>(15);
+  // Dynamic entry fee state
+  const [entryFeeCount, setEntryFeeCount] = useState<number | ''>(0);
+  const [entryFeeValues, setEntryFeeValues] = useState<number[]>([]);
+
+  // Dynamic time control state
+  const [timeControlCount, setTimeControlCount] = useState<number | ''>(0);
+  const [timeControlValues, setTimeControlValues] = useState<number[]>([]);
 
   // Sync entry fee presets with fetched settings
   useEffect(() => {
@@ -34,10 +37,21 @@ export default function AdminSettingsPage() {
       const options = Array.isArray(settings.entryFeeOptions)
         ? settings.entryFeeOptions
         : JSON.parse(settings.entryFeeOptions as any);
+      const numOptions = options.map(Number);
+      setEntryFeeCount(numOptions.length);
+      setEntryFeeValues(numOptions);
+    }
+  }, [settings]);
 
-      setEntryFeeOption1(options[0] || 3);
-      setEntryFeeOption2(options[1] || 10);
-      setEntryFeeOption3(options[2] || 15);
+  // Sync time control presets with fetched settings
+  useEffect(() => {
+    if (settings?.timeControlOptions) {
+      const options = Array.isArray(settings.timeControlOptions)
+        ? settings.timeControlOptions
+        : JSON.parse(settings.timeControlOptions as any);
+      const numOptions = options.map(Number);
+      setTimeControlCount(numOptions.length);
+      setTimeControlValues(numOptions);
     }
   }, [settings]);
 
@@ -87,6 +101,16 @@ export default function AdminSettingsPage() {
     refetchInterval: 30_000,
   });
 
+  // Mutation for updating time control presets
+  const timeControlMutation = useMutation({
+    mutationFn: (timeControlOptions: number[]) =>
+      settingsApi.updateTimeControlPresets({ timeControlOptions }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['platformSettings'] });
+      queryClient.invalidateQueries({ queryKey: ['timeControlPresets'] });
+    },
+  });
+
   // Withdraw platform fees mutation
   const withdrawFeesMutation = useMutation({
     mutationFn: () => adminApi.withdrawPlatformFees(),
@@ -95,10 +119,41 @@ export default function AdminSettingsPage() {
     },
   });
 
-  const handleSave = () => {
-    const options = [entryFeeOption1, entryFeeOption2, entryFeeOption3]
-      .filter((val) => val > 0) // Remove zeros
-      .sort((a, b) => a - b); // Sort ascending
+  // Count change handlers
+  const handleEntryFeeCountChange = (rawValue: string) => {
+    if (rawValue === '') {
+      setEntryFeeCount('');
+      return;
+    }
+    const num = Math.max(1, Math.min(10, Number(rawValue)));
+    setEntryFeeCount(num);
+    setEntryFeeValues((prev) => {
+      if (num > prev.length) {
+        return [...prev, ...Array(num - prev.length).fill(0)];
+      }
+      return prev.slice(0, num);
+    });
+  };
+
+  const handleTimeControlCountChange = (rawValue: string) => {
+    if (rawValue === '') {
+      setTimeControlCount('');
+      return;
+    }
+    const num = Math.max(1, Math.min(10, Number(rawValue)));
+    setTimeControlCount(num);
+    setTimeControlValues((prev) => {
+      if (num > prev.length) {
+        return [...prev, ...Array(num - prev.length).fill(0)];
+      }
+      return prev.slice(0, num);
+    });
+  };
+
+  const handleSaveEntryFees = () => {
+    const options = entryFeeValues
+      .filter((val) => val > 0)
+      .sort((a, b) => a - b);
 
     if (options.length === 0) {
       alert('Please provide at least one valid entry fee option');
@@ -106,6 +161,19 @@ export default function AdminSettingsPage() {
     }
 
     updateMutation.mutate(options);
+  };
+
+  const handleSaveTimeControls = () => {
+    const options = timeControlValues
+      .filter((val) => val > 0)
+      .sort((a, b) => a - b);
+
+    if (options.length === 0) {
+      alert('Please provide at least one valid time control option');
+      return;
+    }
+
+    timeControlMutation.mutate(options);
   };
 
   const handleUpdateBlockchainFee = () => {
@@ -151,79 +219,75 @@ export default function AdminSettingsPage() {
 
         <p className="text-gray-400 text-sm mb-6">
           Configure the entry fee options that will be displayed to users when creating paid games.
-          These preset buttons will appear in the game creation modal.
+          Set how many options and their values.
         </p>
 
-        {/* Form Grid */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
-              Option 1 (USDC)
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="10000"
-              step="1"
-              value={entryFeeOption1}
-              onChange={(e) => setEntryFeeOption1(Number(e.target.value))}
-              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
-              Option 2 (USDC)
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="10000"
-              step="1"
-              value={entryFeeOption2}
-              onChange={(e) => setEntryFeeOption2(Number(e.target.value))}
-              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
-              Option 3 (USDC)
-            </label>
-            <input
-              type="number"
-              min="0"
-              max="10000"
-              step="1"
-              value={entryFeeOption3}
-              onChange={(e) => setEntryFeeOption3(Number(e.target.value))}
-              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent"
-            />
-          </div>
+        {/* Count Input */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-400 mb-2">
+            Number of Options
+          </label>
+          <input
+            type="number"
+            min="1"
+            max="10"
+            value={entryFeeCount || ''}
+            onChange={(e) => handleEntryFeeCountChange(e.target.value)}
+            className="w-32 px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent"
+          />
         </div>
+
+        {/* Dynamic Fee Inputs */}
+        {typeof entryFeeCount === 'number' && entryFeeCount > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+            {entryFeeValues.map((val, index) => (
+              <div key={`entry-fee-${index}`}>
+                <label className="block text-sm font-medium text-gray-400 mb-2">
+                  Option {index + 1} (USDC)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="10000"
+                  step="1"
+                  value={val || ''}
+                  onChange={(e) => {
+                    const newValues = [...entryFeeValues];
+                    newValues[index] = Number(e.target.value);
+                    setEntryFeeValues(newValues);
+                  }}
+                  placeholder="Enter amount"
+                  className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent placeholder:text-zinc-600"
+                />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Preview */}
-        <div className="mb-6">
-          <p className="text-sm font-medium text-gray-400 mb-3">Preview:</p>
-          <div className="grid grid-cols-3 gap-3 max-w-md">
-            {[entryFeeOption1, entryFeeOption2, entryFeeOption3]
-              .filter((val) => val > 0)
-              .sort((a, b) => a - b)
-              .map((preset, index) => (
-                <div
-                  key={index}
-                  className="p-4 bg-gold-accent/10 border-2 border-gold-accent rounded-lg text-center"
-                >
-                  <p className="text-2xl font-bold text-gold-accent">{preset}</p>
-                  <p className="text-xs text-gray-400 mt-1">USDC</p>
-                </div>
-              ))}
+        {entryFeeValues.filter((val) => val > 0).length > 0 && (
+          <div className="mb-6">
+            <p className="text-sm font-medium text-gray-400 mb-3">Preview:</p>
+            <div className="flex flex-wrap gap-3">
+              {entryFeeValues
+                .filter((val) => val > 0)
+                .sort((a, b) => a - b)
+                .map((preset, index) => (
+                  <div
+                    key={index}
+                    className="p-4 bg-gold-accent/10 border-2 border-gold-accent rounded-lg text-center min-w-[80px]"
+                  >
+                    <p className="text-2xl font-bold text-gold-accent">{preset}</p>
+                    <p className="text-xs text-gray-400 mt-1">USDC</p>
+                  </div>
+                ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Save Button */}
         <button
-          onClick={handleSave}
+          onClick={handleSaveEntryFees}
           disabled={updateMutation.isPending}
           className="flex items-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -247,7 +311,7 @@ export default function AdminSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm"
           >
-            ✓ Entry fee presets updated successfully!
+            Entry fee presets updated successfully!
           </motion.div>
         )}
 
@@ -257,7 +321,128 @@ export default function AdminSettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm"
           >
-            ✗ Failed to update settings. Please try again.
+            Failed to update settings. Please try again.
+          </motion.div>
+        )}
+      </motion.div>
+
+      {/* Time Control Presets Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.025 }}
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-6"
+      >
+        <div className="flex items-center gap-3 mb-6">
+          <Clock className="w-6 h-6 text-gold-accent" />
+          <h2 className="text-xl font-bold text-white">Time Control Presets</h2>
+        </div>
+
+        <p className="text-gray-400 text-sm mb-6">
+          Configure the time control options displayed in the game creation modal.
+          Values are in minutes.
+        </p>
+
+        {/* Count Input */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-400 mb-2">
+            Number of Options
+          </label>
+          <input
+            type="number"
+            min="1"
+            max="10"
+            value={timeControlCount || ''}
+            onChange={(e) => handleTimeControlCountChange(e.target.value)}
+            className="w-32 px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent"
+          />
+        </div>
+
+        {/* Dynamic Time Control Inputs */}
+        {typeof timeControlCount === 'number' && timeControlCount > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+            {timeControlValues.map((val, index) => (
+              <div key={`time-control-${index}`}>
+                <label className="block text-sm font-medium text-gray-400 mb-2">
+                  Option {index + 1} (minutes)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="120"
+                  step="1"
+                  value={val || ''}
+                  onChange={(e) => {
+                    const newValues = [...timeControlValues];
+                    newValues[index] = Number(e.target.value);
+                    setTimeControlValues(newValues);
+                  }}
+                  placeholder="Enter minutes"
+                  className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white focus:outline-none focus:border-gold-accent placeholder:text-zinc-600"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Preview */}
+        {timeControlValues.filter((val) => val > 0).length > 0 && (
+          <div className="mb-6">
+            <p className="text-sm font-medium text-gray-400 mb-3">Preview:</p>
+            <div className="flex flex-wrap gap-3">
+              {timeControlValues
+                .filter((val) => val > 0)
+                .sort((a, b) => a - b)
+                .map((minutes, index) => (
+                  <div
+                    key={index}
+                    className="p-4 bg-gold-accent/10 border-2 border-gold-accent rounded-lg text-center min-w-[80px]"
+                  >
+                    <p className="text-2xl font-bold text-gold-accent">{minutes}</p>
+                    <p className="text-xs text-gray-400 mt-1">mins</p>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* Save Button */}
+        <button
+          onClick={handleSaveTimeControls}
+          disabled={timeControlMutation.isPending}
+          className="flex items-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {timeControlMutation.isPending ? (
+            <>
+              <RefreshCw className="w-5 h-5 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="w-5 h-5" />
+              Save Changes
+            </>
+          )}
+        </button>
+
+        {/* Success/Error Messages */}
+        {timeControlMutation.isSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm"
+          >
+            Time control presets updated successfully!
+          </motion.div>
+        )}
+
+        {timeControlMutation.isError && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm"
+          >
+            Failed to update time control presets. Please try again.
           </motion.div>
         )}
       </motion.div>

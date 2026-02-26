@@ -8,10 +8,19 @@ export interface UpdateEntryFeePresetsDto {
   entryFeeOptions: number[];
 }
 
+export interface TimeControlPresetsResponse {
+  timeControlOptions: number[];
+}
+
+export interface UpdateTimeControlPresetsDto {
+  timeControlOptions: number[];
+}
+
 export interface PlatformSettings {
   id: string;
   platformFeePercentage: string;
   entryFeeOptions: number[];
+  timeControlOptions: number[];
   minDepositAmount: string;
   minWithdrawalAmount: string;
   maxWithdrawalAmount: string | null;
@@ -56,6 +65,23 @@ export const settingsApi = {
    */
   async updateEntryFeePresets(data: UpdateEntryFeePresetsDto): Promise<void> {
     await apiClient.put('/admin/settings/entry-fee-presets', data);
+  },
+
+  /**
+   * Get time control preset options (PUBLIC - no auth)
+   */
+  async getTimeControlPresets(): Promise<number[]> {
+    const response = await apiClient.get<TimeControlPresetsResponse>(
+      '/settings/time-control-presets',
+    );
+    return response.data.timeControlOptions;
+  },
+
+  /**
+   * Update time control presets (ADMIN only)
+   */
+  async updateTimeControlPresets(data: UpdateTimeControlPresetsDto): Promise<void> {
+    await apiClient.put('/admin/settings/time-control-presets', data);
   },
 
   /**
