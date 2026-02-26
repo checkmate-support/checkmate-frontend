@@ -23,6 +23,18 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
   const [isInQueue, setIsInQueue] = useState(false);
   const hasJoinedQueue = useRef(false);
 
+  // Refs for unstable dependencies to keep effects stable
+  const onCancelRef = useRef(onCancel);
+  const routerRef = useRef(router);
+
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
+
   // Initialize WebSocket connection
   useEffect(() => {
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3001';
@@ -56,7 +68,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
 
       // Navigate to the game
       setTimeout(() => {
-        router.push(`/game/${data.gameId}`);
+        routerRef.current.push(`/game/${data.gameId}`);
       }, 500);
     });
 
@@ -64,7 +76,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       console.log('Matchmaking timeout:', data);
       setIsSearching(false);
       alert(`No match found after ${data.retriesAttempted} attempts. Please try again.`);
-      onCancel();
+      onCancelRef.current();
     });
 
     newSocket.on('disconnect', () => {
@@ -79,7 +91,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     return () => {
       newSocket.disconnect();
     };
-  }, [router, userId, onCancel]);
+  }, [userId]);
 
   // Join matchmaking queue after WebSocket authentication
   useEffect(() => {
@@ -102,10 +114,10 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
         })
         .catch(error => {
           console.error('Failed to join matchmaking queue:', error);
-          onCancel();
+          onCancelRef.current();
         });
     }
-  }, [isAuthenticated, entryFee, timeControl, onCancel]);
+  }, [isAuthenticated, entryFee, timeControl]);
 
   // Poll queue status every 2 seconds and validate user is still in queue
   useEffect(() => {
@@ -120,7 +132,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
           console.warn('User removed from queue without notification');
           setIsSearching(false);
           alert('You were removed from the matchmaking queue. Please try again.');
-          onCancel();
+          onCancelRef.current();
           return;
         }
 
@@ -136,7 +148,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     const interval = setInterval(pollStatus, 2000);
 
     return () => clearInterval(interval);
-  }, [isSearching, isInQueue, onCancel]);
+  }, [isSearching, isInQueue]);
 
   const handleCancel = async () => {
     try {
