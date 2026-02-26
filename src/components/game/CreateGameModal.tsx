@@ -12,6 +12,7 @@ import { useAccount } from 'wagmi';
 import { useEntryFeePresets } from '@/hooks/useEntryFeePresets';
 import { useTimeControlPresets } from '@/hooks/useTimeControlPresets';
 import { getUserIdFromToken } from '@/lib/auth-utils';
+import { ChevronDown } from 'lucide-react';
 import { VsPlayerIcon, VsComputerIcon, FreeModeIcon, PaidModeIcon } from '@/components/icons';
 import { MatchmakingQueue } from '@/components/matchmaking/MatchmakingQueue';
 
@@ -242,16 +243,19 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                 {gameType === 'COMPUTER' && (
                   <div>
                     <label className="block text-white font-medium mb-2">AI Difficulty</label>
-                    <select
-                      value={aiDifficulty}
-                      onChange={(e) => setAiDifficulty(Number(e.target.value))}
-                      className="w-full p-3 bg-white/10 border-2 border-white/20 rounded-lg text-white focus:outline-none focus:border-gold-accent"
-                    >
-                      <option value={1200}>Beginner (1200)</option>
-                      <option value={1600}>Intermediate (1600)</option>
-                      <option value={2000}>Advanced (2000)</option>
-                      <option value={2400}>Expert (2400)</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={aiDifficulty}
+                        onChange={(e) => setAiDifficulty(Number(e.target.value))}
+                        className="w-full px-6 py-4 pr-12 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
+                      >
+                        <option value={1200}>Beginner (1200)</option>
+                        <option value={1600}>Intermediate (1600)</option>
+                        <option value={2000}>Advanced (2000)</option>
+                        <option value={2400}>Expert (2400)</option>
+                      </select>
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black pointer-events-none" />
+                    </div>
                   </div>
                 )}
 
@@ -411,17 +415,20 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                 {/* Time Control */}
                 <div>
                   <label className="block text-white font-medium mb-2">Time Control</label>
-                  <select
-                    value={timeControl}
-                    onChange={(e) => setTimeControl(e.target.value)}
-                    className="w-full px-6 py-4 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
-                  >
-                    {timeControlPresets.map((minutes) => (
-                      <option key={`tc-${minutes}`} value={`${minutes}+0`}>
-                        {minutes} mins
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={timeControl}
+                      onChange={(e) => setTimeControl(e.target.value)}
+                      className="w-full px-6 py-4 pr-12 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
+                    >
+                      {timeControlPresets.map((minutes) => (
+                        <option key={`tc-${minutes}`} value={`${minutes}+0`}>
+                          {minutes} mins
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black pointer-events-none" />
+                  </div>
                 </div>
 
                 {/* Buttons */}
