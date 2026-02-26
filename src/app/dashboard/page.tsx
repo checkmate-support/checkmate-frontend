@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAccount } from 'wagmi';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAccount, useDisconnect } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { authApi, UserResponse } from '@/lib/api/auth';
 import { useBalance } from '@/hooks/useBalance';
 import { useGameHistory } from '@/hooks/useGameHistory';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
 import { transformGameHistory } from '@/lib/utils/gameTransform';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CreateGameModal } from '@/components/game/CreateGameModal';
 import { HeroCTA } from '@/components/dashboard/HeroCTA';
 import { StatsOverviewCard } from '@/components/dashboard/StatsOverviewCard';
@@ -44,14 +44,25 @@ export default function DashboardPage() {
 
 function DashboardPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { address, isConnected } = useAccount();
+  const { disconnect } = useDisconnect();
   const { openConnectModal } = useConnectModal();
   const { backend, escrow, wallet, isLoading: balanceLoading } = useBalance();
   const [user, setUser] = useState<UserResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5);
   const { data: leaderboardData, isLoading: leaderboardLoading } = useLeaderboard();
+
+  // Auto-open create game modal when redirected from Play Again
+  useEffect(() => {
+    if (searchParams.get('createGame') === 'true') {
+      setShowCreateGame(true);
+      router.replace('/dashboard', { scroll: false });
+    }
+  }, [searchParams, router]);
 
   const handleWalletConnect = () => {
     if (openConnectModal) {
@@ -168,26 +179,84 @@ function DashboardPageContent() {
                 </div>
               )}
 
-              <p className="hidden sm:block text-sm text-white-60">
-                Welcome, <span className="text-gold-accent font-semibold">{user.username}</span>
-              </p>
-              {/* Profile button - temporarily disabled */}
-              {/* <button
-                onClick={() => router.push('/profile')}
-                className="px-4 py-2 text-sm text-white-primary hover:text-gold-accent transition-colors border border-white-20 rounded-lg hover:border-gold-accent/50 flex items-center gap-2"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                Profile
-              </button> */}
-              <button
-                onClick={handleLogout}
-                className="px-4 py-2 text-sm text-white-60 hover:text-white-primary transition-colors border border-white-20 rounded-lg hover:border-gold-accent/50"
-              >
-                Logout
-              </button>
+              {/* Username Dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-white-primary hover:text-gold-accent transition-colors border border-white-20 rounded-lg hover:border-gold-accent/50"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span className="hidden sm:inline font-semibold">{user.username}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform ${showUserMenu ? 'rotate-180' : ''}`}>
+                    <path d="m6 9 6 6 6-6"></path>
+                  </svg>
+                </button>
+
+                <AnimatePresence>
+                  {showUserMenu && (
+                    <>
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setShowUserMenu(false)}
+                        className="fixed inset-0 z-40"
+                      />
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="absolute right-0 top-full mt-2 w-48 bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl z-50 overflow-hidden"
+                      >
+                        <button
+                          onClick={() => {
+                            router.push('/profile');
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full px-4 py-3 text-left text-sm text-white-primary hover:bg-zinc-800 transition-colors flex items-center gap-3 border-b border-zinc-700"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white-60">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                          </svg>
+                          Profile
+                        </button>
+                        <button
+                          onClick={() => {
+                            disconnect();
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full px-4 py-3 text-left text-sm text-white-primary hover:bg-zinc-800 transition-colors flex items-center gap-3 border-b border-zinc-700"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white-60">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="m9 21 1.5-1.5L12 21l1.5-1.5L15 21"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                          </svg>
+                          Disconnect Wallet
+                        </button>
+                        <button
+                          onClick={() => {
+                            handleLogout();
+                            setShowUserMenu(false);
+                          }}
+                          className="w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-zinc-800 transition-colors flex items-center gap-3"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                          </svg>
+                          Log Out
+                        </button>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>

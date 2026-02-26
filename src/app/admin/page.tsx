@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   Users,
@@ -23,6 +24,7 @@ interface StatCard {
 }
 
 export default function AdminOverviewPage() {
+  const router = useRouter();
   const [stats, setStats] = useState<StatCard[]>([
     {
       title: 'Total Users',
@@ -230,22 +232,22 @@ export default function AdminOverviewPage() {
             <h3 className="text-lg font-bold text-white-primary">Quick Actions</h3>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <button className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/users')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Users className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Manage Users</p>
               <p className="text-xs text-white-60 mt-1">View all users</p>
             </button>
-            <button className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/invite-codes')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Ticket className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Create Code</p>
               <p className="text-xs text-white-60 mt-1">Generate invite</p>
             </button>
-            <button className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/games')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <GamepadIcon className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">View Games</p>
               <p className="text-xs text-white-60 mt-1">Game history</p>
             </button>
-            <button className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/settings')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Shield className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Security</p>
               <p className="text-xs text-white-60 mt-1">Manage access</p>

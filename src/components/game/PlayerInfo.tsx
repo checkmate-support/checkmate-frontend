@@ -69,7 +69,7 @@ export function PlayerInfo({ player, color, isCurrentTurn }: PlayerInfoProps) {
             />
             <h3 className="text-white font-semibold">{player.username}</h3>
           </div>
-          <p className="text-gray-400 text-sm">ELO: {player.eloRating}</p>
+          <p className="text-gray-400 text-sm capitalize">{color}</p>
         </div>
 
         {/* Turn badge */}

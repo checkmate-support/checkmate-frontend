@@ -12,7 +12,7 @@ const features = [
     icon: SkillBasedMatchmaking,
     title: 'Skill-Based Matchmaking',
     description:
-      'Proprietary ELO algorithm ensures you only face opponents within your skill bracket. Fair play is guaranteed by on-chain verification.',
+      'Skill-based matchmaking ensures you only face opponents within your bracket. Fair play is guaranteed by on-chain verification.',
   },
   {
     icon: InstantSmartPayouts,

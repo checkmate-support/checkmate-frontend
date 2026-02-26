@@ -221,7 +221,6 @@ export default function AdminGamesPage() {
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Prize Pool</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Platform Fee</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Date</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-white-primary">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white-20">
@@ -253,9 +252,6 @@ export default function AdminGamesPage() {
                           <span className={`text-sm ${game.result === 'WHITE_WIN' ? 'text-gold-accent font-semibold' : 'text-white-primary'}`}>
                             {game.whitePlayer?.username || 'Unknown'}
                           </span>
-                          {game.whitePlayer?.eloRating && (
-                            <span className="text-xs text-white-60">({game.whitePlayer.eloRating})</span>
-                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <Circle className="w-3 h-3 fill-zinc-700 text-zinc-700" />
@@ -266,9 +262,6 @@ export default function AdminGamesPage() {
                               ? 'Waiting for opponent...'
                               : game.blackPlayer?.username || 'Unknown'}
                           </span>
-                          {game.blackPlayer?.eloRating && (
-                            <span className="text-xs text-white-60">({game.blackPlayer.eloRating})</span>
-                          )}
                         </div>
                       </div>
                     </td>
@@ -333,17 +326,6 @@ export default function AdminGamesPage() {
                       </p>
                     </td>
 
-                    {/* Actions */}
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end">
-                        <button
-                          className="p-2 hover:bg-white-10 rounded-lg transition-all flex items-center gap-2 text-sm text-white-60 hover:text-white-primary"
-                          title="View game details"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
                   </motion.tr>
                 ))
               )}

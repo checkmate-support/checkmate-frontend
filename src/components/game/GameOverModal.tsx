@@ -80,7 +80,7 @@ export function GameOverModal({ isOpen, result, reason, isWinner, onClose }: Gam
                 <button
                   onClick={() => {
                     onClose();
-                    router.push('/dashboard');
+                    router.push('/dashboard?createGame=true');
                   }}
                   className="w-full px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-semibold transition-colors"
                 >

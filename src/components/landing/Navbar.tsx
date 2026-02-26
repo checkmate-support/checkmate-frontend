@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WalletMinimal, Menu, X, ChessKing } from '@/components/icons';
+import { LoginModal } from '@/components/auth/LoginModal';
+import { SignupModal } from '@/components/auth/SignupModal';
 
 const navItems = [
   { label: 'How It Works', href: '#how-it-works' },
@@ -13,8 +15,21 @@ const navItems = [
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
+
+  const handleSwitchToSignup = () => {
+    setIsLoginModalOpen(false);
+    setIsSignupModalOpen(true);
+  };
+
+  const handleSwitchToLogin = () => {
+    setIsSignupModalOpen(false);
+    setIsLoginModalOpen(true);
+  };
 
   return (
+    <>
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
@@ -45,7 +60,10 @@ export function Navbar() {
 
           {/* Play Now Button (Desktop) */}
           <div className="hidden md:block">
-            <button className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm">
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm"
+            >
               <WalletMinimal className="w-4 h-4" />
               <span>Play Now</span>
             </button>
@@ -83,7 +101,13 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <button className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsLoginModalOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]"
+              >
                 <WalletMinimal className="w-4 h-4" />
                 <span>Play Now</span>
               </button>
@@ -92,5 +116,17 @@ export function Navbar() {
         )}
       </AnimatePresence>
     </motion.nav>
+
+    <LoginModal
+      isOpen={isLoginModalOpen}
+      onClose={() => setIsLoginModalOpen(false)}
+      onSwitchToSignup={handleSwitchToSignup}
+    />
+    <SignupModal
+      isOpen={isSignupModalOpen}
+      onClose={() => setIsSignupModalOpen(false)}
+      onSwitchToLogin={handleSwitchToLogin}
+    />
+    </>
   );
 }

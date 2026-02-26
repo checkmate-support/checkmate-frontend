@@ -230,11 +230,7 @@ export default function AdminUsersPage() {
                     {/* Stats */}
                     <td className="px-6 py-4">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Trophy className="w-4 h-4 text-white-60" />
-                          <span className="text-sm text-white-primary">{user.eloRating} ELO</span>
-                        </div>
-                        <p className="text-xs text-white-60">
+                        <p className="text-sm text-white-primary">
                           {user.wins}W / {user.losses}L / {user.draws}D
                         </p>
                         {user.freeGamesRemaining > 0 && (
@@ -340,7 +336,7 @@ export default function AdminUsersPage() {
             <div className="space-y-4">
               <div className="p-4 bg-white-5 rounded-lg">
                 <p className="text-sm text-white-60 mb-2">Email: {selectedUser.email}</p>
-                <p className="text-sm text-white-60 mb-2">ELO: {selectedUser.eloRating}</p>
+                <p className="text-sm text-white-60 mb-2">Record: {selectedUser.wins}W / {selectedUser.losses}L / {selectedUser.draws}D</p>
                 <p className="text-sm text-white-60">
                   Status: {selectedUser.banned ? 'Banned' : 'Active'}
                 </p>

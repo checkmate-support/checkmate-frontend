@@ -204,8 +204,7 @@ export default function GameHistoryPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.4 }}
-                className="bg-zinc-900 rounded-xl p-6 border border-white-10 hover:border-gold-accent/30 transition-all cursor-pointer"
-                onClick={() => router.push(`/game/${game.id}`)}
+                className="bg-zinc-900 rounded-xl p-6 border border-white-10 transition-all"
               >
                 <div className="flex items-center justify-between gap-4">
                   {/* Game Info */}

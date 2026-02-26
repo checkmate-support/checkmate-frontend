@@ -5,15 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  User,
-  Wallet,
-  Settings,
-  ArrowLeft,
-  Trophy,
-  Clock,
-  TrendingUp,
-} from 'lucide-react';
+import { Settings, ArrowLeft } from 'lucide-react';
 import { usersApi } from '@/lib/api/users';
 import { gameApi } from '@/lib/api/game';
 import { useBalance } from '@/hooks/useBalance';
@@ -21,20 +13,17 @@ import { transformGameHistory } from '@/lib/utils/gameTransform';
 import { ProfileSettings } from '@/components/profile/ProfileSettings';
 import { StatsPanel } from '@/components/profile/StatsPanel';
 import { GameHistoryCard } from '@/components/dashboard/GameHistoryCard';
+import { ChessKing } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
 export default function ProfilePage() {
-  const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
 
-  // Wait for client-side mount to avoid WagmiProvider SSR issues
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Show loading screen until mounted to prevent WagmiProvider errors
   if (!isMounted) {
     return (
       <div className="min-h-screen bg-black-primary flex items-center justify-center">
@@ -54,30 +43,31 @@ function ProfilePageContent() {
   const [showSettings, setShowSettings] = useState(false);
   const { backend, escrow, isLoading: balanceLoading } = useBalance();
 
-  // Fetch user profile
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: usersApi.getProfile,
   });
 
-  // Fetch user stats
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['user-stats'],
     queryFn: usersApi.getStats,
   });
 
-  // Fetch recent game history
   const { data: gameHistory, isLoading: historyLoading } = useQuery({
     queryKey: ['game-history', 1],
     queryFn: () => gameApi.getUserGameHistory(1, 5),
   });
 
-  // Transform game history for dashboard display
   const recentGames = gameHistory?.games && profile?.id
     ? transformGameHistory(gameHistory.games, profile.id)
     : [];
 
   const isLoading = profileLoading || statsLoading || balanceLoading;
+
+  const formatUSDC = (value: string) => {
+    const num = parseFloat(value || '0');
+    return num % 1 === 0 ? num.toString() : num.toFixed(2);
+  };
 
   if (isLoading) {
     return (
@@ -106,165 +96,160 @@ function ProfilePageContent() {
     );
   }
 
+  const memberSince = new Date(profile.createdAt).getFullYear();
+  const totalGames = stats.totalGames;
+  const winRate = stats.winRate;
+
   return (
     <div className="min-h-screen bg-black-primary">
-      {/* Header */}
-      <div className="bg-gradient-to-b from-zinc-900 to-black-primary border-b border-white-10">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="flex items-center gap-2 text-white-60 hover:text-white-primary transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              <span>Back to Dashboard</span>
-            </button>
-
-            <button
-              onClick={() => setShowSettings(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white-primary rounded-lg transition-all"
-            >
-              <Settings className="w-4 h-4" />
-              <span>Settings</span>
-            </button>
-          </div>
+      {/* ===== MOBILE LAYOUT (< md) ===== */}
+      <div className="md:hidden max-w-md mx-auto px-4 py-6 flex flex-col gap-[18px]">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between">
+          <button onClick={() => router.push('/dashboard')} className="text-white-60 hover:text-white-primary transition-colors">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <ChessKing className="w-9 h-9 text-gold-accent" size={36} />
+          <button onClick={() => setShowSettings(true)} className="text-white-60 hover:text-white-primary transition-colors">
+            <Settings className="w-5 h-5" />
+          </button>
         </div>
+
+        {/* Profile Header Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="bg-black border border-gold-accent rounded-xl p-5 flex flex-col gap-2"
+        >
+          <div className="flex items-center gap-1">
+            <ProfileAvatar avatar={profile.avatar} username={profile.username} size="sm" />
+            <div className="flex-1 min-w-0">
+              <h2 className="text-xl font-semibold text-white leading-6">{profile.username}</h2>
+              <div className="flex flex-wrap gap-x-1 gap-y-1 items-center mt-1">
+                <MetaItem icon="wallet" text={profile.walletAddress ? `${profile.walletAddress.slice(0, 6)}...${profile.walletAddress.slice(-4)}` : 'Wallet not connected'} />
+                <MetaItem icon="trophy" text={`Win Rate: ${winRate.toFixed(1)}%`} />
+                <MetaItem icon="clock" text={`Member since: ${memberSince}`} />
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-2 mt-1">
+            <BalanceBadge label="Balance:" value={formatUSDC(backend.usdc)} />
+            <BalanceBadge label="Escrow Balance:" value={formatUSDC(escrow.usdc)} />
+          </div>
+          <div className="flex items-start justify-center gap-2 mt-1 text-center">
+            <WLDStat value={profile.wins} label="Wins" color="text-[#0ED41B]" />
+            <WLDStat value={profile.losses} label="Loss" color="text-[#D40E0E]" />
+            <WLDStat value={profile.draws} label="Draws" color="text-gold-accent" />
+          </div>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}>
+          <StatsPanel totalGames={totalGames} wins={stats.wins} losses={stats.losses} draws={stats.draws} winRate={winRate} currentStreak={stats.currentStreak} longestStreak={stats.longestStreak} />
+        </motion.div>
+
+        {recentGames.length > 0 && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.4 }}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-semibold text-white tracking-tight">Recent Matches</h2>
+              <Link href="/games/history" className="text-lg text-[#ECE6C5] hover:text-gold-accent transition-colors">View All</Link>
+            </div>
+            <GameHistoryCard games={recentGames} loading={historyLoading} hideHeader />
+          </motion.div>
+        )}
       </div>
 
-      {/* Main Content */}
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <div className="space-y-8">
-          {/* Profile Header */}
+      {/* ===== DESKTOP LAYOUT (>= md) ===== */}
+      <div className="hidden md:block">
+        {/* Hero Banner with gradient */}
+        <div className="relative overflow-hidden">
+          {/* Gradient background */}
+          <div className="absolute inset-0 bg-gradient-to-b from-zinc-900 via-zinc-900/80 to-black-primary" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gold-accent/5 via-transparent to-transparent" />
+
+          {/* Top Navigation */}
+          <div className="relative border-b border-white-10">
+            <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="flex items-center gap-2 text-white-60 hover:text-white-primary transition-colors text-sm"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Dashboard</span>
+              </button>
+              <ChessKing className="w-8 h-8 text-gold-accent" size={32} />
+              <button
+                onClick={() => setShowSettings(true)}
+                className="flex items-center gap-2 text-white-60 hover:text-white-primary transition-colors text-sm"
+              >
+                <Settings className="w-4 h-4" />
+                <span>Settings</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Profile Info */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="bg-zinc-900 rounded-2xl p-8 border border-gold-accent/30 shadow-2xl"
+            className="relative max-w-6xl mx-auto px-8 pt-10 pb-12"
           >
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-              {/* Avatar */}
-              <div className="relative">
-                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center text-4xl font-bold text-black-primary">
-                  {profile.avatar ? (
-                    <img
-                      src={profile.avatar}
-                      alt={profile.username}
-                      className="w-full h-full rounded-full object-cover"
-                    />
-                  ) : (
-                    profile.username.charAt(0).toUpperCase()
-                  )}
-                </div>
-                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 border-4 border-zinc-900 rounded-full" />
-              </div>
+            <div className="border border-gold-accent/30 rounded-2xl bg-black/40 backdrop-blur-sm p-8">
+              <div className="flex items-start gap-8">
+                <ProfileAvatar avatar={profile.avatar} username={profile.username} size="lg" />
 
-              {/* Profile Info */}
-              <div className="flex-1">
-                <h1 className="text-3xl font-bold text-white-primary mb-2">
-                  {profile.username}
-                </h1>
-                <div className="flex flex-wrap gap-4 text-sm text-white-60">
-                  <div className="flex items-center gap-2">
-                    <Wallet className="w-4 h-4" />
-                    <span className="font-mono">
-                      {profile.walletAddress
-                        ? `${profile.walletAddress.slice(0, 6)}...${profile.walletAddress.slice(-4)}`
-                        : 'No wallet connected'}
-                    </span>
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-3xl font-bold text-white-primary mb-3">{profile.username}</h1>
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm mb-6">
+                    <MetaItem icon="wallet" text={profile.walletAddress ? `${profile.walletAddress.slice(0, 6)}...${profile.walletAddress.slice(-4)}` : 'Wallet not connected'} />
+                    <MetaItem icon="trophy" text={`Win Rate: ${winRate.toFixed(1)}%`} />
+                    <MetaItem icon="clock" text={`Member since: ${memberSince}`} />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4" />
-                    <span>ELO: {profile.eloRating}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    <span>
-                      Joined {new Date(profile.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Balance Cards */}
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="p-4 rounded-xl bg-zinc-800 border border-white-10">
-                    <p className="text-xs text-white-60 mb-1">Wallet Balance</p>
-                    <p className="text-xl font-bold text-white-primary">
-                      {backend.usdc || '0.00'} USDC
-                    </p>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <BalanceBadge label="Balance:" value={formatUSDC(backend.usdc)} />
+                    <BalanceBadge label="Escrow:" value={formatUSDC(escrow.usdc)} />
+                    <div className="h-10 w-px bg-white-10 mx-1" />
+                    <div className="flex items-center gap-8">
+                      <WLDStat value={profile.wins} label="Wins" color="text-[#0ED41B]" />
+                      <WLDStat value={profile.losses} label="Losses" color="text-[#D40E0E]" />
+                      <WLDStat value={profile.draws} label="Draws" color="text-gold-accent" />
+                    </div>
                   </div>
-                  <div className="p-4 rounded-xl bg-zinc-800 border border-green-500/20">
-                    <p className="text-xs text-white-60 mb-1">Escrow Balance</p>
-                    <p className="text-xl font-bold text-green-400">
-                      {escrow.usdc || '0.00'} USDC
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Stats */}
-              <div className="grid grid-cols-3 gap-4 md:gap-6">
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-green-400">{profile.wins}</p>
-                  <p className="text-xs text-white-60 mt-1">Wins</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-red-400">{profile.losses}</p>
-                  <p className="text-xs text-white-60 mt-1">Losses</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-3xl font-bold text-yellow-400">{profile.draws}</p>
-                  <p className="text-xs text-white-60 mt-1">Draws</p>
                 </div>
               </div>
             </div>
           </motion.div>
+        </div>
 
-          {/* Statistics Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <TrendingUp className="w-6 h-6 text-gold-accent" />
-              <h2 className="text-2xl font-bold text-white-primary">
-                Statistics
-              </h2>
-            </div>
-            <StatsPanel
-              totalGames={stats.totalGames}
-              wins={stats.wins}
-              losses={stats.losses}
-              draws={stats.draws}
-              winRate={stats.winRate}
-              eloRating={stats.eloRating}
-              currentStreak={stats.currentStreak}
-              longestStreak={stats.longestStreak}
-            />
-          </motion.div>
+        {/* Content Grid */}
+        <div className="max-w-6xl mx-auto px-8 py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8">
+            {/* Left: Statistics */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}>
+              <StatsPanel
+                totalGames={totalGames}
+                wins={stats.wins}
+                losses={stats.losses}
+                draws={stats.draws}
+                winRate={winRate}
+                currentStreak={stats.currentStreak}
+                longestStreak={stats.longestStreak}
+              />
+            </motion.div>
 
-          {/* Recent Match History */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-          >
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <Trophy className="w-6 h-6 text-gold-accent" />
-                <h2 className="text-2xl font-bold text-white-primary">
-                  Recent Matches
-                </h2>
+            {/* Right: Recent Matches */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4 }}>
+              <div className="lg:sticky lg:top-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-2xl font-semibold text-white tracking-tight">Recent Matches</h2>
+                  <Link href="/games/history" className="text-sm text-[#ECE6C5] hover:text-gold-accent transition-colors">View All</Link>
+                </div>
+                <GameHistoryCard games={recentGames} loading={historyLoading} hideHeader />
               </div>
-              <Link
-                href="/games/history"
-                className="text-gold-accent hover:text-gold-accent/80 text-sm font-semibold transition-colors"
-              >
-                View Full History →
-              </Link>
-            </div>
-            <GameHistoryCard games={recentGames} loading={historyLoading} />
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </div>
 
@@ -274,7 +259,85 @@ function ProfilePageContent() {
         onClose={() => setShowSettings(false)}
         currentUsername={profile.username}
         currentAvatar={profile.avatar}
+        currentEmail={profile.email}
       />
+    </div>
+  );
+}
+
+/* ---- Shared sub-components ---- */
+
+function ProfileAvatar({ avatar, username, size }: { avatar?: string | null; username: string; size: 'sm' | 'lg' }) {
+  const sizeClasses = size === 'lg'
+    ? 'w-24 h-24 text-4xl ring-4 ring-gold-accent/20'
+    : 'w-10 h-10 text-base';
+
+  return (
+    <div className="relative shrink-0">
+      <div className={`${sizeClasses} rounded-full bg-gradient-to-br from-gold-accent to-yellow-600 flex items-center justify-center font-bold text-black-primary overflow-hidden`}>
+        {avatar ? (
+          <img src={avatar} alt={username} className="w-full h-full object-cover" />
+        ) : (
+          username.charAt(0).toUpperCase()
+        )}
+      </div>
+      {size === 'lg' && (
+        <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-green-500 border-4 border-black-primary rounded-full" />
+      )}
+    </div>
+  );
+}
+
+function MetaItem({ icon, text }: { icon: 'wallet' | 'trophy' | 'clock'; text: string }) {
+  const icons = {
+    wallet: (
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2.5" />
+        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+      </svg>
+    ),
+    trophy: (
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 9 7 12 7s5-3 7.5-3a2.5 2.5 0 0 1 0 5H18" />
+        <path d="M18 15h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M6 15H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <line x1="6" x2="18" y1="9" y2="9" /><line x1="6" x2="18" y1="15" y2="15" />
+        <line x1="10" x2="10" y1="15" y2="21" /><line x1="14" x2="14" y1="15" y2="21" />
+        <line x1="8" x2="16" y1="21" y2="21" />
+      </svg>
+    ),
+    clock: (
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+    ),
+  };
+  return (
+    <div className="flex items-center gap-1.5 text-[#666]">
+      {icons[icon]}
+      <span className="text-xs">{text}</span>
+    </div>
+  );
+}
+
+function BalanceBadge({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="bg-gold-accent/12 border border-gold-accent rounded-xl px-3 py-2 flex items-center gap-[6px]">
+      <span className="text-xs text-white whitespace-nowrap">{label}</span>
+      <div className="flex items-baseline gap-[2px]">
+        <span className="text-xl font-semibold text-[#e0e0e0] tracking-tight">{value}</span>
+        <span className="text-sm font-semibold text-white">USDC</span>
+      </div>
+    </div>
+  );
+}
+
+function WLDStat({ value, label, color }: { value: number; label: string; color: string }) {
+  return (
+    <div className="text-center">
+      <p className="text-xl font-semibold text-[#e0e0e0] tracking-tight">{value}</p>
+      <p className={`text-xs ${color}`}>{label}</p>
     </div>
   );
 }

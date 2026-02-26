@@ -13,7 +13,13 @@ export interface UserStats {
 
 export interface UpdateProfileDto {
   username?: string;
+  email?: string;
   avatar?: string;
+}
+
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface UserProfile {
@@ -73,10 +79,18 @@ export const usersApi = {
   },
 
   /**
-   * Update user profile (username and/or avatar)
+   * Update user profile (username, email and/or avatar)
    */
   updateProfile: async (data: UpdateProfileDto): Promise<UserProfile> => {
     const response = await apiClient.put('/users/me', data);
+    return response.data;
+  },
+
+  /**
+   * Change user password
+   */
+  changePassword: async (data: ChangePasswordDto): Promise<{ message: string }> => {
+    const response = await apiClient.put('/users/me/password', data);
     return response.data;
   },
 };

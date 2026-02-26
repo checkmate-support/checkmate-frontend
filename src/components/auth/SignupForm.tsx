@@ -23,6 +23,9 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
   const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+
+  const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
 
   const mutation = useMutation({
     mutationFn: () => authApi.register({
@@ -38,11 +41,31 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
     },
   });
 
+  const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setUsername(value);
+
+    if (value.length > 0 && value.length < 3) {
+      setUsernameError('Username must be at least 3 characters');
+    } else if (value.length > 20) {
+      setUsernameError('Username must be at most 20 characters');
+    } else if (value.length > 0 && !USERNAME_REGEX.test(value)) {
+      setUsernameError('Username can only contain letters, numbers, underscores and hyphens');
+    } else {
+      setUsernameError(null);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
       alert('Passwords do not match');
+      return;
+    }
+
+    if (username.length < 3 || !USERNAME_REGEX.test(username)) {
+      setUsernameError('Username can only contain letters, numbers, underscores and hyphens');
       return;
     }
 
@@ -64,15 +87,18 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
             id="username"
             type="text"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={handleUsernameChange}
             placeholder="e.g;ChessMaster"
             required
             minLength={3}
             maxLength={20}
             pattern="[a-zA-Z0-9_-]+"
             title="Username can only contain letters, numbers, underscores and hyphens"
-            className="w-full px-6 py-4 text-base bg-zinc-900 border border-zinc-800 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/20 transition-all"
+            className={`w-full px-6 py-4 text-base bg-zinc-900 border rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 transition-all ${usernameError ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : 'border-zinc-800 focus:border-gold-accent focus:ring-gold-accent/20'}`}
           />
+          {usernameError && (
+            <p className="text-red-400 text-xs mt-1">{usernameError}</p>
+          )}
         </div>
 
         {/* Email Field */}
@@ -194,30 +220,35 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
         >
           {(() => {
             const error = mutation.error as any;
-            const errorMessage = error?.response?.data?.message || error?.message || '';
+            const rawMessage = error?.response?.data?.message;
+            const errorMessage: string = Array.isArray(rawMessage)
+              ? rawMessage[0]
+              : (typeof rawMessage === 'string' ? rawMessage : (error?.message || ''));
+
+            const errorLower = errorMessage.toLowerCase();
 
             // Invite code error
-            if (errorMessage.toLowerCase().includes('invite code')) {
+            if (errorLower.includes('invite code')) {
               return 'Invalid invite code. Please check and try again.';
             }
 
             // Email/username already taken
-            if (error?.response?.status === 409 || errorMessage.toLowerCase().includes('already')) {
+            if (error?.response?.status === 409 || errorLower.includes('already')) {
               return 'This email or username is already taken. Please try another.';
             }
 
             // Username validation error
-            if (errorMessage.toLowerCase().includes('username')) {
+            if (errorLower.includes('username')) {
               return errorMessage;
             }
 
             // Email validation error
-            if (errorMessage.toLowerCase().includes('email')) {
+            if (errorLower.includes('email')) {
               return errorMessage;
             }
 
             // Password validation error
-            if (errorMessage.toLowerCase().includes('password')) {
+            if (errorLower.includes('password')) {
               return errorMessage;
             }
 

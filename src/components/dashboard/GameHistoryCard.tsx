@@ -16,9 +16,10 @@ interface Game {
 interface GameHistoryCardProps {
   games: Game[];
   loading?: boolean;
+  hideHeader?: boolean;
 }
 
-export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
+export function GameHistoryCard({ games, loading, hideHeader }: GameHistoryCardProps) {
   if (loading) {
     return (
       <motion.div
@@ -27,7 +28,7 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
         transition={{ delay: 0.4, duration: 0.6 }}
         className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
       >
-        <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>
+        {!hideHeader && <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>}
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="animate-pulse">
@@ -47,7 +48,7 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
         transition={{ delay: 0.4, duration: 0.6 }}
         className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
       >
-        <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>
+        {!hideHeader && <h3 className="text-xl font-bold text-white-primary mb-6">Recent Matches</h3>}
         <div className="text-center py-12">
           <ChessKing className="w-16 h-16 mx-auto text-gold-accent/30 mb-4" size={64} />
           <p className="text-white-60 mb-2">No games played yet</p>
@@ -66,15 +67,17 @@ export function GameHistoryCard({ games, loading }: GameHistoryCardProps) {
       transition={{ delay: 0.4, duration: 0.6 }}
       className="bg-zinc-900 rounded-2xl p-6 border border-white-20"
     >
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold text-white-primary">Recent Matches</h3>
-        <Link
-          href="/games/history"
-          className="text-sm text-gold-accent hover:text-gold-accent/80 font-medium transition-colors"
-        >
-          View All →
-        </Link>
-      </div>
+      {!hideHeader && (
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-white-primary">Recent Matches</h3>
+          <Link
+            href="/games/history"
+            className="text-sm text-gold-accent hover:text-gold-accent/80 font-medium transition-colors"
+          >
+            View All →
+          </Link>
+        </div>
+      )}
 
       <div className="space-y-3">
         {games.slice(0, 5).map((game, index) => (
