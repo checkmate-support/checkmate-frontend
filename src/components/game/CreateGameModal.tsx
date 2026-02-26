@@ -32,7 +32,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const [gameType, setGameType] = useState<'PVP' | 'COMPUTER'>('PVP');
   const [gameMode, setGameMode] = useState<'FREE' | 'PAID'>('FREE');
   const [timeControl, setTimeControl] = useState('5+0');
-  const [aiDifficulty, setAiDifficulty] = useState<number>(1200);
+  const [aiDifficulty, setAiDifficulty] = useState<number>(400);
   const [entryFee, setEntryFee] = useState<number>(entryFeePresets[0] || 3);
   const [pendingGameData, setPendingGameData] = useState<CreateGameDto | null>(null);
   const [showWalletWarning, setShowWalletWarning] = useState(false);
@@ -249,9 +249,9 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                         onChange={(e) => setAiDifficulty(Number(e.target.value))}
                         className="w-full px-6 py-4 pr-12 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
                       >
-                        <option value={1200}>Beginner (1200)</option>
-                        <option value={1600}>Intermediate (1600)</option>
-                        <option value={2000}>Advanced (2000)</option>
+                        <option value={400}>Beginner (400)</option>
+                        <option value={1200}>Intermediate (1200)</option>
+                        <option value={1800}>Advanced (1800)</option>
                         <option value={2400}>Expert (2400)</option>
                       </select>
                       <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black pointer-events-none" />
