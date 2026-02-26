@@ -27,11 +27,14 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3001';
     const token = localStorage.getItem('token');
 
+    // Create socket with autoConnect: false to register listeners first
     const newSocket = io(`${wsUrl}/game`, {
       auth: { token },
       transports: ['websocket'],
+      autoConnect: false,
     });
 
+    // Register all event listeners BEFORE connecting
     newSocket.on('connect', () => {
       console.log('Connected to matchmaking socket');
 
@@ -67,12 +70,15 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       console.log('Disconnected from matchmaking socket');
     });
 
+    // NOW connect after all listeners are registered
+    newSocket.connect();
+
     setSocket(newSocket);
 
     return () => {
       newSocket.disconnect();
     };
-  }, [router, userId]);
+  }, [router, userId, onCancel]);
 
   // Join matchmaking queue after WebSocket authentication
   useEffect(() => {
