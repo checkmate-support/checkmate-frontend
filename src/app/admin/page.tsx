@@ -205,12 +205,12 @@ export default function AdminOverviewPage() {
               return (
                 <div
                   key={index}
-                  className="flex items-center gap-4 p-3 rounded-lg bg-white-5 hover:bg-white-10 transition-all"
+                  className="flex items-center gap-3 md:gap-4 p-3 rounded-lg bg-white-5 hover:bg-white-10 transition-all"
                 >
                   <div className="p-2 rounded-lg bg-gold-accent/10">
                     <Icon className="w-4 h-4 text-gold-accent" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <p className="text-sm text-white-primary">{activity.message}</p>
                     <p className="text-xs text-white-60 mt-0.5">{activity.time}</p>
                   </div>
@@ -231,23 +231,23 @@ export default function AdminOverviewPage() {
             <TrendingUp className="w-5 h-5 text-gold-accent" />
             <h3 className="text-lg font-bold text-white-primary">Quick Actions</h3>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <button onClick={() => router.push('/admin/users')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onClick={() => router.push('/admin/users')} className="p-5 sm:p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Users className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Manage Users</p>
               <p className="text-xs text-white-60 mt-1">View all users</p>
             </button>
-            <button onClick={() => router.push('/admin/invite-codes')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/invite-codes')} className="p-5 sm:p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Ticket className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Create Code</p>
               <p className="text-xs text-white-60 mt-1">Generate invite</p>
             </button>
-            <button onClick={() => router.push('/admin/games')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/games')} className="p-5 sm:p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <GamepadIcon className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">View Games</p>
               <p className="text-xs text-white-60 mt-1">Game history</p>
             </button>
-            <button onClick={() => router.push('/admin/settings')} className="p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
+            <button onClick={() => router.push('/admin/settings')} className="p-5 sm:p-4 rounded-lg bg-white-5 hover:bg-white-10 border border-white-20 hover:border-gold-accent/50 transition-all text-left">
               <Shield className="w-5 h-5 text-gold-accent mb-2" />
               <p className="text-sm font-semibold text-white-primary">Security</p>
               <p className="text-xs text-white-60 mt-1">Manage access</p>
