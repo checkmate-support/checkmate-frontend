@@ -24,6 +24,7 @@ export default function GamePage() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [isResigning, setIsResigning] = useState(false);
+  const [showResignConfirm, setShowResignConfirm] = useState(false);
 
   useEffect(() => {
     if (!userId) {
@@ -83,6 +84,11 @@ export default function GamePage() {
 
   const handleResign = () => {
     if (isResigning || gameState?.status !== 'IN_PROGRESS') return;
+    setShowResignConfirm(true);
+  };
+
+  const confirmResign = () => {
+    setShowResignConfirm(false);
     setIsResigning(true);
     resign();
   };
@@ -188,6 +194,34 @@ export default function GamePage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Resign Confirmation Modal */}
+      {showResignConfirm && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-zinc-900 border-2 border-red-500 rounded-xl p-6 max-w-sm mx-4"
+          >
+            <h3 className="text-xl font-bold text-white mb-3">Resign Game?</h3>
+            <p className="text-gray-400 mb-6">Are you sure you want to resign? This will count as a loss.</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowResignConfirm(false)}
+                className="flex-1 px-4 py-2.5 bg-zinc-700 hover:bg-zinc-600 text-white rounded-lg font-semibold transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmResign}
+                className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-lg font-semibold transition-colors"
+              >
+                Yes, Resign
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
 
