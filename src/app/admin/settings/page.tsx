@@ -196,25 +196,25 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <Settings className="w-8 h-8 text-gold-accent" />
-          <h1 className="text-3xl font-bold text-white">Platform Settings</h1>
+      <div className="mb-6 md:mb-8">
+        <div className="flex items-center gap-2 md:gap-3 mb-2">
+          <Settings className="w-6 h-6 md:w-8 md:h-8 text-gold-accent" />
+          <h1 className="text-2xl md:text-3xl font-bold text-white">Platform Settings</h1>
         </div>
-        <p className="text-gray-400">Configure platform-wide settings and preferences</p>
+        <p className="text-sm md:text-base text-gray-400">Configure platform-wide settings and preferences</p>
       </div>
 
       {/* Entry Fee Presets Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-6"
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 md:p-6 mb-6"
       >
-        <div className="flex items-center gap-3 mb-6">
-          <DollarSign className="w-6 h-6 text-gold-accent" />
-          <h2 className="text-xl font-bold text-white">Entry Fee Presets</h2>
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <DollarSign className="w-5 h-5 md:w-6 md:h-6 text-gold-accent" />
+          <h2 className="text-lg md:text-xl font-bold text-white">Entry Fee Presets</h2>
         </div>
 
         <p className="text-gray-400 text-sm mb-6">
@@ -239,7 +239,7 @@ export default function AdminSettingsPage() {
 
         {/* Dynamic Fee Inputs */}
         {typeof entryFeeCount === 'number' && entryFeeCount > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mb-6">
             {entryFeeValues.map((val, index) => (
               <div key={`entry-fee-${index}`}>
                 <label className="block text-sm font-medium text-gray-400 mb-2">
@@ -289,7 +289,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={handleSaveEntryFees}
           disabled={updateMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {updateMutation.isPending ? (
             <>
@@ -331,14 +331,14 @@ export default function AdminSettingsPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.025 }}
-        className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-6"
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 md:p-6 mb-6"
       >
-        <div className="flex items-center gap-3 mb-6">
-          <Clock className="w-6 h-6 text-gold-accent" />
-          <h2 className="text-xl font-bold text-white">Time Control Presets</h2>
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <Clock className="w-5 h-5 md:w-6 md:h-6 text-gold-accent" />
+          <h2 className="text-lg md:text-xl font-bold text-white">Time Control Presets</h2>
         </div>
 
-        <p className="text-gray-400 text-sm mb-6">
+        <p className="text-gray-400 text-xs md:text-sm mb-4 md:mb-6">
           Configure the time control options displayed in the game creation modal.
           Values are in minutes.
         </p>
@@ -360,7 +360,7 @@ export default function AdminSettingsPage() {
 
         {/* Dynamic Time Control Inputs */}
         {typeof timeControlCount === 'number' && timeControlCount > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mb-6">
             {timeControlValues.map((val, index) => (
               <div key={`time-control-${index}`}>
                 <label className="block text-sm font-medium text-gray-400 mb-2">
@@ -410,7 +410,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={handleSaveTimeControls}
           disabled={timeControlMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {timeControlMutation.isPending ? (
             <>
@@ -452,14 +452,14 @@ export default function AdminSettingsPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
-        className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-6"
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 md:p-6 mb-6"
       >
-        <div className="flex items-center gap-3 mb-6">
-          <LinkIcon className="w-6 h-6 text-gold-accent" />
-          <h2 className="text-xl font-bold text-white">Blockchain Platform Fee</h2>
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <LinkIcon className="w-5 h-5 md:w-6 md:h-6 text-gold-accent" />
+          <h2 className="text-lg md:text-xl font-bold text-white">Blockchain Platform Fee</h2>
         </div>
 
-        <p className="text-gray-400 text-sm mb-6">
+        <p className="text-gray-400 text-xs md:text-sm mb-4 md:mb-6">
           Update the platform fee percentage stored in the smart contract. This fee is applied when distributing prizes from paid games.
           Changes are executed on-chain and require no wallet connection.
         </p>
@@ -490,7 +490,7 @@ export default function AdminSettingsPage() {
         <button
           onClick={handleUpdateBlockchainFee}
           disabled={blockchainFeeMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {blockchainFeeMutation.isPending ? (
             <>
@@ -552,20 +552,20 @@ export default function AdminSettingsPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="bg-zinc-900 border border-white-20 rounded-xl p-6"
+        className="bg-zinc-900 border border-white-20 rounded-xl p-4 md:p-6"
       >
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
           <div className="p-2 bg-blue-500/10 rounded-lg">
-            <Wallet className="w-5 h-5 text-blue-400" />
+            <Wallet className="w-4 h-4 md:w-5 md:h-5 text-blue-400" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-white-primary">Blockchain Contract Management</h2>
-            <p className="text-sm text-white-60">Monitor and manage smart contract funds</p>
+            <h2 className="text-lg md:text-xl font-semibold text-white-primary">Blockchain Contract Management</h2>
+            <p className="text-xs md:text-sm text-white-60">Monitor and manage smart contract funds</p>
           </div>
         </div>
 
         {/* Contract Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-6">
           <div className="p-4 bg-zinc-800 rounded-lg border border-white-10">
             <p className="text-sm text-white-60 mb-1">Platform Fees Collected</p>
             <p className="text-2xl font-bold text-gold-accent">
@@ -622,12 +622,34 @@ export default function AdminSettingsPage() {
         )}
 
         {/* Top 10 Users */}
-        <div className="mt-8">
+        <div className="mt-6 md:mt-8">
           <div className="flex items-center gap-2 mb-4">
-            <Users className="w-5 h-5 text-white-60" />
-            <h3 className="text-lg font-semibold text-white-primary">Top 10 Users by Escrow Balance</h3>
+            <Users className="w-4 h-4 md:w-5 md:h-5 text-white-60" />
+            <h3 className="text-base md:text-lg font-semibold text-white-primary">Top 10 Users by Escrow Balance</h3>
           </div>
-          <div className="overflow-x-auto">
+
+          {/* Mobile: Card Layout */}
+          <div className="block md:hidden space-y-3">
+            {topUsersData?.data.map((user) => (
+              <div key={user.id} className="p-4 bg-zinc-800 rounded-lg border border-white-10">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-white-60">#{user.rank}</span>
+                    <span className="font-semibold text-white-primary">{user.username}</span>
+                  </div>
+                  <span className="text-lg font-bold text-gold-accent">
+                    {parseFloat(user.escrowBalance).toFixed(2)} USDC
+                  </span>
+                </div>
+                <p className="text-xs font-mono text-white-60 break-all">
+                  {user.walletAddress}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop: Table Layout */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-white-10">
                 <tr className="text-white-60">

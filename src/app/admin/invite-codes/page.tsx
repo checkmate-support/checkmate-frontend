@@ -113,16 +113,16 @@ export default function AdminInviteCodesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white-primary mb-2">Invite Code Management</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-white-primary mb-2">Invite Code Management</h1>
           <p className="text-sm text-white-60">
             Generate and manage invite codes for new users
           </p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all flex items-center gap-2"
+          className="w-full sm:w-auto px-4 py-2 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
         >
           <Plus className="w-5 h-5" />
           Create Code
@@ -131,7 +131,7 @@ export default function AdminInviteCodesPage() {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           <div className="bg-zinc-900 border border-white-20 rounded-xl p-6">
             <p className="text-sm text-white-60 mb-2">Total Codes</p>
             <p className="text-3xl font-bold text-white-primary">{stats.totalCodes}</p>
@@ -151,8 +151,8 @@ export default function AdminInviteCodesPage() {
         </div>
       )}
 
-      {/* Codes List */}
-      <div className="bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
+      {/* Codes Table - Desktop */}
+      <div className="hidden md:block bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-zinc-800 border-b border-white-20">
@@ -317,13 +317,165 @@ export default function AdminInviteCodesPage() {
         </div>
       </div>
 
+      {/* Codes Cards - Mobile */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-6 text-center text-white-60">
+            Loading invite codes...
+          </div>
+        ) : codes.length === 0 ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-8 text-center">
+            <Sparkles className="w-12 h-12 text-white-60 mx-auto mb-3" />
+            <p className="text-white-60 mb-2">No invite codes yet</p>
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="text-gold-accent hover:underline text-sm"
+            >
+              Create your first code
+            </button>
+          </div>
+        ) : (
+          codes.map((code) => (
+            <motion.div
+              key={code.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="bg-zinc-900 border border-white-20 rounded-xl p-4 space-y-3"
+            >
+              {/* Code Header with Copy Button */}
+              <div className="flex items-center justify-between">
+                <code className="px-3 py-1.5 bg-zinc-800 border border-white-20 rounded-lg text-gold-accent font-mono text-sm font-semibold">
+                  {code.code}
+                </code>
+                <button
+                  onClick={() => handleCopyCode(code.code)}
+                  className="p-2 hover:bg-white-10 rounded-lg transition-all"
+                  title="Copy code"
+                >
+                  {copiedCode === code.code ? (
+                    <CheckCircle className="w-5 h-5 text-green-500" />
+                  ) : (
+                    <Copy className="w-5 h-5 text-white-60" />
+                  )}
+                </button>
+              </div>
+
+              {/* Created By */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Created By</span>
+                <div className="flex items-center gap-2">
+                  <UserCircle className="w-4 h-4 text-white-60" />
+                  <span className="text-sm text-white-primary font-medium">
+                    {code.createdByAdmin?.username || 'Unknown'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Status</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                    code.isActive
+                      ? 'bg-green-500/10 text-green-500'
+                      : 'bg-red-500/10 text-red-500'
+                  }`}
+                >
+                  {code.isActive ? (
+                    <>
+                      <CheckCircle className="w-3 h-3" />
+                      Active
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-3 h-3" />
+                      Inactive
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {/* Usage */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Usage</span>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <Users className="w-4 h-4 text-white-60" />
+                    <span className="text-sm text-white-primary font-medium">
+                      {code.usedCount}
+                      {code.usesRemaining !== null && ` / ${code.usedCount + code.usesRemaining}`}
+                    </span>
+                  </div>
+                  {code.usesRemaining === null && (
+                    <p className="text-xs text-white-60 mt-0.5">Unlimited</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Total Deposits */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Total Deposits</span>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <DollarSign className="w-4 h-4 text-green-500" />
+                    <span className="text-sm font-semibold text-white-primary">
+                      {code.totalDeposits ? `$${parseFloat(code.totalDeposits).toFixed(2)}` : '$0.00'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white-60 mt-0.5">USDC deposits</p>
+                </div>
+              </div>
+
+              {/* Total Commission */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Commission</span>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <DollarSign className="w-4 h-4 text-gold-accent" />
+                    <span className="text-sm font-semibold text-white-primary">
+                      {code.totalCommission ? `$${parseFloat(code.totalCommission).toFixed(2)}` : '$0.00'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white-60 mt-0.5">Platform fees</p>
+                </div>
+              </div>
+
+              {/* Created Date */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Created</span>
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-white-60" />
+                  <span className="text-sm text-white-60">
+                    {new Date(code.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="pt-2">
+                <button
+                  onClick={() => handleToggleActive(code.code, code.isActive)}
+                  className={`w-full px-4 py-2.5 text-sm font-semibold rounded-lg transition-all ${
+                    code.isActive
+                      ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20'
+                      : 'bg-green-500/10 text-green-500 hover:bg-green-500/20'
+                  }`}
+                >
+                  {code.isActive ? 'Deactivate Code' : 'Activate Code'}
+                </button>
+              </div>
+            </motion.div>
+          ))
+        )}
+      </div>
+
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-zinc-900 border border-white-20 rounded-xl p-6 max-w-md w-full"
+            className="bg-zinc-900 border border-white-20 rounded-xl p-4 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-white-primary">Create Invite Code</h3>

@@ -26,7 +26,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
   const router = useRouter();
   const { isConnected, address } = useAccount();
   const { escrow, wallet, refetchEscrow } = useBalance();
-  const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess, isEthBalanceLow } = useDeposit();
+  const { deposit, isPending: isDepositPending, depositStep, isDepositConfirmed, isSuccess: isDepositSuccess, isEthBalanceLow, errorMessage: depositErrorMessage, approveHash, depositHash } = useDeposit();
   const { data: entryFeePresets = [3, 10, 15], isLoading: presetsLoading } = useEntryFeePresets();
   const { data: timeControlPresets = [3, 5, 10, 30] } = useTimeControlPresets();
   const [gameType, setGameType] = useState<'PVP' | 'COMPUTER'>('PVP');
@@ -371,6 +371,22 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                       </motion.div>
                     )}
 
+                    {/* Wallet USDC Balance Warning */}
+                    {needsPayment && isConnected && parseFloat(wallet.usdc || '0') < entryFee && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mt-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg"
+                      >
+                        <p className="text-red-500 text-sm font-medium mb-1">
+                          Insufficient Wallet USDC
+                        </p>
+                        <p className="text-white-80 text-xs">
+                          You need {entryFee} USDC in your wallet to deposit. Your current wallet balance: {wallet.usdc || '0'} USDC
+                        </p>
+                      </motion.div>
+                    )}
+
                     {/* Gas Fee Warning */}
                     {gameMode === 'PAID' && isConnected && (
                       <motion.div
@@ -431,6 +447,87 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                   </div>
                 </div>
 
+                {/* Deposit Progress */}
+                {isDepositPending && depositStep !== 'idle' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 bg-zinc-800 border border-zinc-700 rounded-xl"
+                  >
+                    <p className="text-white font-medium text-sm mb-3">Transaction in Progress</p>
+                    <div className="space-y-3">
+                      {/* Step 1: Approving */}
+                      <div className="flex items-center gap-3">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                          depositStep === 'approving' ? 'bg-gold-accent text-black animate-pulse' :
+                          (depositStep === 'depositing' || depositStep === 'recording') ? 'bg-green-500 text-white' :
+                          'bg-zinc-600 text-zinc-400'
+                        }`}>
+                          {(depositStep === 'depositing' || depositStep === 'recording') ? '!' : '1'}
+                        </div>
+                        <div className="flex-1">
+                          <p className={`text-sm ${depositStep === 'approving' ? 'text-gold-accent' : 'text-gray-400'}`}>
+                            Approving USDC
+                          </p>
+                          {approveHash && (
+                            <a
+                              href={`https://sepolia.basescan.org/tx/${approveHash}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-400 hover:underline"
+                            >
+                              {approveHash.slice(0, 10)}...{approveHash.slice(-8)}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Step 2: Depositing */}
+                      <div className="flex items-center gap-3">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                          depositStep === 'depositing' ? 'bg-gold-accent text-black animate-pulse' :
+                          depositStep === 'recording' ? 'bg-green-500 text-white' :
+                          'bg-zinc-600 text-zinc-400'
+                        }`}>
+                          {depositStep === 'recording' ? '!' : '2'}
+                        </div>
+                        <div className="flex-1">
+                          <p className={`text-sm ${depositStep === 'depositing' ? 'text-gold-accent' : 'text-gray-400'}`}>
+                            Depositing to Escrow
+                          </p>
+                          {depositHash && (
+                            <a
+                              href={`https://sepolia.basescan.org/tx/${depositHash}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-400 hover:underline"
+                            >
+                              {depositHash.slice(0, 10)}...{depositHash.slice(-8)}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Step 3: Recording */}
+                      <div className="flex items-center gap-3">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                          depositStep === 'recording' ? 'bg-gold-accent text-black animate-pulse' :
+                          'bg-zinc-600 text-zinc-400'
+                        }`}>
+                          3
+                        </div>
+                        <p className={`text-sm ${depositStep === 'recording' ? 'text-gold-accent' : 'text-gray-400'}`}>
+                          Recording Transaction
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-yellow-500 text-xs mt-3">
+                      Do not close this window while the transaction is in progress.
+                    </p>
+                  </motion.div>
+                )}
+
                 {/* Buttons */}
                 <div className="flex gap-4 pt-6">
                   <button
@@ -463,6 +560,11 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                     {createGameMutation.error instanceof Error
                       ? createGameMutation.error.message
                       : 'Failed to create game'}
+                  </p>
+                )}
+                {depositErrorMessage && (
+                  <p className="text-red-500 text-sm text-center mt-2">
+                    {depositErrorMessage}
                   </p>
                 )}
               </form>

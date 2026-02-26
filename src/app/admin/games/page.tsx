@@ -208,8 +208,8 @@ export default function AdminGamesPage() {
         </div>
       </div>
 
-      {/* Games Table */}
-      <div className="bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
+      {/* Games Table - Desktop */}
+      <div className="hidden md:block bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-zinc-800 border-b border-white-20">
@@ -332,6 +332,118 @@ export default function AdminGamesPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Games Cards - Mobile */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-6 text-center text-white-60">
+            Loading games...
+          </div>
+        ) : games.length === 0 ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-8 text-center text-white-60">
+            No games found
+          </div>
+        ) : (
+          games.map((game) => (
+            <motion.div
+              key={game.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="bg-zinc-900 border border-white-20 rounded-xl p-4 space-y-3"
+            >
+              {/* Players Section */}
+              <div className="space-y-2 pb-3 border-b border-white-10">
+                <div className="flex items-center gap-2">
+                  <Circle className="w-3 h-3 fill-white text-white" />
+                  <span className={`text-sm ${game.result === 'WHITE_WIN' ? 'text-gold-accent font-semibold' : 'text-white-primary'}`}>
+                    {game.whitePlayer?.username || 'Unknown'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Circle className="w-3 h-3 fill-zinc-700 text-zinc-700" />
+                  <span className={`text-sm ${game.result === 'BLACK_WIN' ? 'text-gold-accent font-semibold' : 'text-white-primary'}`}>
+                    {game.type === 'COMPUTER' && !game.blackPlayer
+                      ? 'Computer'
+                      : !game.blackPlayer && game.status === 'WAITING'
+                      ? 'Waiting for opponent...'
+                      : game.blackPlayer?.username || 'Unknown'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Result */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Result</span>
+                <span className={`text-sm font-semibold ${getResultColor(game.result)}`}>
+                  {getResultText(game.result)}
+                </span>
+              </div>
+
+              {/* Mode */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Mode</span>
+                <div className="flex flex-col items-end gap-1">
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${
+                    game.mode === 'PAID' ? 'bg-gold-accent/10 text-gold-accent' : 'bg-blue-500/10 text-blue-500'
+                  }`}>
+                    {game.mode}
+                  </span>
+                  {game.freeGamesWinnerExemption && (
+                    <span className="text-xs text-green-500">Fee Exempt</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Prize Pool */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Prize Pool</span>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <DollarSign className="w-4 h-4 text-white-60" />
+                    <span className="text-sm font-medium text-white-primary">
+                      {(parseFloat(game.entryFee) || 0) * 2}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white-60 mt-0.5">
+                    {parseFloat(game.entryFee) || 0} × 2
+                  </p>
+                </div>
+              </div>
+
+              {/* Platform Fee */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Platform Fee</span>
+                {(parseFloat(game.platformFee) || 0) > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-green-500" />
+                    <span className="text-sm font-semibold text-green-500">
+                      {game.platformFee}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-sm text-white-60">-</span>
+                )}
+              </div>
+
+              {/* Date */}
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-white-60">Date</span>
+                <div className="text-right">
+                  <div className="flex items-center gap-2 justify-end">
+                    <Calendar className="w-4 h-4 text-white-60" />
+                    <span className="text-sm text-white-60">
+                      {new Date(game.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white-60 mt-0.5">
+                    {game.timeControl}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          ))
+        )}
       </div>
     </div>
   );

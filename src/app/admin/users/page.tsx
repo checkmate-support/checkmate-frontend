@@ -34,6 +34,103 @@ interface User {
   createdAt: string;
 }
 
+// Mobile Card Component
+function UserCard({ user, onAction }: { user: User; onAction: (user: User) => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="bg-zinc-800 border border-white-20 rounded-xl p-4 space-y-3"
+    >
+      {/* User Header */}
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-gold-accent/20 flex items-center justify-center flex-shrink-0">
+            <span className="text-base font-bold text-gold-accent">
+              {user.username.charAt(0).toUpperCase()}
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="text-base font-semibold text-white-primary">{user.username}</p>
+              {user.role === 'ADMIN' && <Shield className="w-4 h-4 text-gold-accent" />}
+              {user.verified && <CheckCircle className="w-4 h-4 text-green-500" />}
+            </div>
+            <p className="text-sm text-white-60 break-all">{user.email}</p>
+          </div>
+        </div>
+        <button
+          onClick={() => onAction(user)}
+          className="p-2 hover:bg-white-10 rounded-lg transition-all flex-shrink-0"
+        >
+          <MoreVertical className="w-5 h-5 text-white-60" />
+        </button>
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white-20">
+        <div>
+          <p className="text-xs text-white-60 mb-1">Record</p>
+          <p className="text-sm text-white-primary font-semibold">
+            {user.wins}W / {user.losses}L / {user.draws}D
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-white-60 mb-1">Status</p>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+              user.banned ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'
+            }`}
+          >
+            {user.banned ? <Ban className="w-3 h-3" /> : <CheckCircle className="w-3 h-3" />}
+            {user.banned ? 'Banned' : 'Active'}
+          </span>
+        </div>
+      </div>
+
+      {/* Wallet & Date Row */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-xs text-white-60 mb-1">Wallet</p>
+          {user.walletAddress ? (
+            <div className="flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5 text-white-60" />
+              <span className="text-xs text-white-primary font-mono">
+                {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
+              </span>
+            </div>
+          ) : (
+            <span className="text-xs text-white-60">Not connected</span>
+          )}
+        </div>
+        <div>
+          <p className="text-xs text-white-60 mb-1">Joined</p>
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-white-60" />
+            <span className="text-xs text-white-60">
+              {new Date(user.createdAt).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Additional Info */}
+      {(user.inviteCodeUsed || user.freeGamesRemaining > 0) && (
+        <div className="pt-3 border-t border-white-20 space-y-1">
+          {user.inviteCodeUsed && (
+            <p className="text-xs text-gold-accent">Invite Code: {user.inviteCodeUsed}</p>
+          )}
+          {user.freeGamesRemaining > 0 && (
+            <p className="text-xs text-gold-accent">
+              {user.freeGamesRemaining} free games remaining
+            </p>
+          )}
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,7 +232,7 @@ export default function AdminUsersPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white-60" />
             <input
               type="text"
-              placeholder="Search by username, email, or wallet..."
+              placeholder="Search users..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-3 bg-zinc-800 border border-white-20 rounded-lg text-white-primary placeholder:text-white-60 focus:outline-none focus:border-gold-accent"
@@ -166,8 +263,8 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      {/* Users Table */}
-      <div className="bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
+      {/* Users Table - Desktop */}
+      <div className="hidden md:block bg-zinc-900 border border-white-20 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-zinc-800 border-b border-white-20">
@@ -308,6 +405,30 @@ export default function AdminUsersPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Users Cards - Mobile */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-12 text-center text-white-60">
+            Loading users...
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-12 text-center text-white-60">
+            No users found
+          </div>
+        ) : (
+          filteredUsers.map((user) => (
+            <UserCard
+              key={user.id}
+              user={user}
+              onAction={(user) => {
+                setSelectedUser(user);
+                setShowActionModal(true);
+              }}
+            />
+          ))
+        )}
       </div>
 
       {/* Action Modal */}

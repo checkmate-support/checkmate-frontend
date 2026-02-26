@@ -99,6 +99,31 @@ export function useDeposit() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordMutation.isSuccess, depositStep]);
 
+  // Reset state on approve error so user can retry
+  useEffect(() => {
+    if (approveError && depositStep === 'approving') {
+      setDepositStep('idle');
+      setDepositAmount(null);
+    }
+  }, [approveError, depositStep]);
+
+  // Reset state on deposit error so user can retry
+  useEffect(() => {
+    if (depositError && depositStep === 'depositing') {
+      setDepositStep('idle');
+      setDepositAmount(null);
+    }
+  }, [depositError, depositStep]);
+
+  // Reset state on backend record error so user can retry
+  useEffect(() => {
+    if (recordMutation.isError && depositStep === 'recording') {
+      setDepositStep('idle');
+      setDepositAmount(null);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recordMutation.isError, depositStep]);
+
   /**
    * Main deposit function
    * Initiates approval transaction, rest is handled by useEffects
