@@ -7,7 +7,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface GameNavbarProps {
   playerName: string;
   playerAvatar?: string;
-  playerElo: number;
+  playerWins: number;
+  playerLosses: number;
   opponentTime: number;
   onMenuClick?: () => void;
   gameType: 'PVP' | 'COMPUTER';
@@ -16,7 +17,8 @@ interface GameNavbarProps {
 export function GameNavbar({
   playerName,
   playerAvatar,
-  playerElo,
+  playerWins,
+  playerLosses,
   opponentTime,
   onMenuClick,
   gameType,
@@ -57,7 +59,11 @@ export function GameNavbar({
             </div>
             <div className="text-left">
               <p className="text-sm font-bold text-white leading-none">{playerName}</p>
-              <p className="text-xs text-gray-400 leading-none mt-0.5">ELO: {playerElo}</p>
+              <p className="text-xs text-gray-400 leading-none mt-0.5">
+                {playerWins + playerLosses > 0
+                  ? `${Math.round((playerWins / (playerWins + playerLosses)) * 100)}% (${playerWins}W-${playerLosses}L)`
+                  : '0W-0L'}
+              </p>
             </div>
           </div>
         )}

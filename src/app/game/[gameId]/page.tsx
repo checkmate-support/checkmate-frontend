@@ -203,55 +203,62 @@ export default function GamePage() {
         onClose={() => setShowGameOver(false)}
       />
 
-      {/* Desktop: Show traditional layout */}
-      <div className="hidden lg:flex flex-col flex-1">
-        <div className="p-8">
-          <div className="max-w-7xl mx-auto grid grid-cols-3 gap-6">
-            {/* Left - Opponent Info */}
-            <div className="space-y-4">
-              <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                    {gameState?.type === 'COMPUTER'
-                      ? 'AI'
-                      : (opponent?.username?.charAt(0).toUpperCase() || 'O')}
-                  </div>
-                  <div>
-                    <p className="font-bold text-white">
-                      {gameState?.type === 'COMPUTER'
-                        ? `AI (${gameState.aiDifficulty})`
-                        : opponent?.username || 'Waiting...'}
-                    </p>
-                    <p className="text-sm text-gray-400">
-                      {gameState?.type === 'COMPUTER'
-                        ? 'Computer'
-                        : `ELO: ${opponent?.eloRating || '?'}`}
-                    </p>
-                  </div>
-                </div>
-                {gameState?.whiteTime !== undefined && gameState?.blackTime !== undefined && (
-                  <div className="bg-zinc-800 rounded-lg p-3">
-                    <p className="text-xs text-gray-400 mb-1">Time Remaining</p>
-                    <p className="text-2xl font-mono font-bold text-white">
-                      {Math.floor(
-                        (playerColor === 'white' ? gameState.blackTime : gameState.whiteTime) / 60000,
-                      )}
-                      :
-                      {String(
-                        Math.floor(
-                          ((playerColor === 'white' ? gameState.blackTime : gameState.whiteTime) %
-                            60000) /
-                            1000,
-                        ),
-                      ).padStart(2, '0')}
-                    </p>
-                  </div>
+      {/* Desktop: Chess.com style layout */}
+      <div className="hidden lg:flex flex-col flex-1 items-center justify-center p-4">
+        <div className="w-full max-w-6xl">
+          {/* Opponent Bar */}
+          <div className="flex items-center justify-between bg-zinc-900 rounded-t-xl px-4 py-3 border border-zinc-800">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white text-sm font-bold">
+                {gameState?.type === 'COMPUTER'
+                  ? 'AI'
+                  : (opponent?.username?.charAt(0).toUpperCase() || 'O')}
+              </div>
+              <div className="flex items-center gap-3">
+                <p className="font-bold text-white">
+                  {gameState?.type === 'COMPUTER'
+                    ? `AI (${gameState.aiDifficulty})`
+                    : opponent?.username || 'Waiting...'}
+                </p>
+                {gameState?.type !== 'COMPUTER' && opponent && (
+                  <p className="text-sm text-gray-400">
+                    {(() => {
+                      const total = (opponent.wins || 0) + (opponent.losses || 0) + (opponent.draws || 0);
+                      const wr = total > 0 ? Math.round(((opponent.wins || 0) / total) * 100) : 0;
+                      const record = (opponent.draws || 0) > 0
+                        ? `${opponent.wins}W-${opponent.losses}L-${opponent.draws}D`
+                        : `${opponent.wins || 0}W-${opponent.losses || 0}L`;
+                      return `${wr}% (${record})`;
+                    })()}
+                  </p>
                 )}
               </div>
             </div>
+            {gameState?.whiteTime !== undefined && gameState?.blackTime !== undefined && (
+              <div className={`px-4 py-1.5 rounded-lg font-mono text-xl font-bold ${
+                !isPlayerTurn && gameState.status === 'IN_PROGRESS'
+                  ? 'bg-white text-black'
+                  : 'bg-zinc-800 text-gray-300'
+              }`}>
+                {Math.floor(
+                  (playerColor === 'white' ? gameState.blackTime : gameState.whiteTime) / 60000,
+                )}
+                :
+                {String(
+                  Math.floor(
+                    ((playerColor === 'white' ? gameState.blackTime : gameState.whiteTime) %
+                      60000) /
+                      1000,
+                  ),
+                ).padStart(2, '0')}
+              </div>
+            )}
+          </div>
 
-            {/* Center - ChessBoard */}
-            <div className="flex items-center justify-center">
+          {/* Main Row: Board + Side Panel */}
+          <div className="flex gap-0">
+            {/* Chess Board */}
+            <div className="flex-2 min-w-0">
               {gameState ? (
                 <ChessBoard
                   fen={gameState.fen}
@@ -261,50 +268,51 @@ export default function GamePage() {
                   disabled={gameState.status !== 'IN_PROGRESS'}
                 />
               ) : (
-                <div className="w-full aspect-square bg-zinc-900 rounded-lg flex items-center justify-center">
+                <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center">
                   <p className="text-gray-500">Loading game...</p>
                 </div>
               )}
             </div>
 
-            {/* Right - Player Info & Controls */}
-            <div className="space-y-4">
-              <div className="bg-zinc-900 rounded-xl p-4 border border-zinc-800">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                    {currentPlayer?.username?.charAt(0).toUpperCase() || 'Y'}
-                  </div>
-                  <div>
-                    <p className="font-bold text-white">{currentPlayer?.username || 'You'}</p>
-                    <p className="text-sm text-gray-400">ELO: {currentPlayer?.eloRating || user?.eloRating || 1200}</p>
-                  </div>
+            {/* Side Panel: Move History + Controls */}
+            <div className="flex-1 max-w-[300px] bg-zinc-900 border-l border-zinc-800 flex flex-col">
+              {/* Move History */}
+              <div className="flex-1 overflow-hidden flex flex-col">
+                <div className="px-4 py-3 border-b border-zinc-800">
+                  <p className="text-sm font-semibold text-gray-400">Moves</p>
                 </div>
-                {gameState?.whiteTime !== undefined && gameState?.blackTime !== undefined && (
-                  <div className="bg-zinc-800 rounded-lg p-3">
-                    <p className="text-xs text-gray-400 mb-1">Your Time</p>
-                    <p className="text-2xl font-mono font-bold text-white">
-                      {Math.floor(
-                        (playerColor === 'white' ? gameState.whiteTime : gameState.blackTime) / 60000,
-                      )}
-                      :
-                      {String(
-                        Math.floor(
-                          ((playerColor === 'white' ? gameState.whiteTime : gameState.blackTime) %
-                            60000) /
-                            1000,
-                        ),
-                      ).padStart(2, '0')}
-                    </p>
-                  </div>
-                )}
+                <div className="flex-1 overflow-y-auto px-4 py-2">
+                  {gameState?.moves && gameState.moves.length > 0 ? (
+                    <div className="space-y-1">
+                      {Array.from({ length: Math.ceil((gameState.moves || []).length / 2) }, (_, i) => {
+                        const whiteMove = gameState.moves[i * 2];
+                        const blackMove = gameState.moves[i * 2 + 1];
+                        return (
+                          <div
+                            key={i}
+                            className="flex items-center gap-2 text-sm font-mono py-0.5"
+                          >
+                            <span className="text-gray-500 w-8 text-right">{i + 1}.</span>
+                            <span className="flex-1 text-gray-200">{whiteMove?.san || '-'}</span>
+                            {blackMove && (
+                              <span className="flex-1 text-gray-200">{blackMove.san}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm text-center py-8">No moves yet</p>
+                  )}
+                </div>
               </div>
 
               {/* Game Controls */}
-              <div className="space-y-2">
+              <div className="p-3 border-t border-zinc-800 space-y-2">
                 <button
                   onClick={handleResign}
                   disabled={isResigning || gameState?.status !== 'IN_PROGRESS'}
-                  className="w-full px-4 py-3 bg-red-600 hover:bg-red-500 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-500 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isResigning ? 'Resigning...' : 'Resign'}
                 </button>
@@ -312,13 +320,56 @@ export default function GamePage() {
                   <button
                     onClick={handleOfferDraw}
                     disabled={gameState?.status !== 'IN_PROGRESS'}
-                    className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full px-4 py-2.5 bg-zinc-700 hover:bg-zinc-600 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Offer Draw
                   </button>
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Player Bar */}
+          <div className="flex items-center justify-between bg-zinc-900 rounded-b-xl px-4 py-3 border border-t-0 border-zinc-800">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-sm font-bold">
+                {currentPlayer?.username?.charAt(0).toUpperCase() || 'Y'}
+              </div>
+              <div className="flex items-center gap-3">
+                <p className="font-bold text-white">{currentPlayer?.username || 'You'}</p>
+                {currentPlayer && (
+                  <p className="text-sm text-gray-400">
+                    {(() => {
+                      const total = (currentPlayer.wins || 0) + (currentPlayer.losses || 0) + (currentPlayer.draws || 0);
+                      const wr = total > 0 ? Math.round(((currentPlayer.wins || 0) / total) * 100) : 0;
+                      const record = (currentPlayer.draws || 0) > 0
+                        ? `${currentPlayer.wins}W-${currentPlayer.losses}L-${currentPlayer.draws}D`
+                        : `${currentPlayer.wins || 0}W-${currentPlayer.losses || 0}L`;
+                      return `${wr}% (${record})`;
+                    })()}
+                  </p>
+                )}
+              </div>
+            </div>
+            {gameState?.whiteTime !== undefined && gameState?.blackTime !== undefined && (
+              <div className={`px-4 py-1.5 rounded-lg font-mono text-xl font-bold ${
+                isPlayerTurn && gameState.status === 'IN_PROGRESS'
+                  ? 'bg-white text-black'
+                  : 'bg-zinc-800 text-gray-300'
+              }`}>
+                {Math.floor(
+                  (playerColor === 'white' ? gameState.whiteTime : gameState.blackTime) / 60000,
+                )}
+                :
+                {String(
+                  Math.floor(
+                    ((playerColor === 'white' ? gameState.whiteTime : gameState.blackTime) %
+                      60000) /
+                      1000,
+                  ),
+                ).padStart(2, '0')}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -328,7 +379,8 @@ export default function GamePage() {
         {/* Navbar */}
         <GameNavbar
           playerName={user?.username || 'Player'}
-          playerElo={user?.eloRating || 1200}
+          playerWins={currentPlayer?.wins || 0}
+          playerLosses={currentPlayer?.losses || 0}
           opponentTime={
             gameState
               ? playerColor === 'white'

@@ -29,6 +29,9 @@ interface Player {
   username: string;
   avatar?: string;
   eloRating: number;
+  wins: number;
+  losses: number;
+  draws: number;
 }
 
 interface UseGameSocketOptions {
