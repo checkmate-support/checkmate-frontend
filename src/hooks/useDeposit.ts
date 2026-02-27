@@ -58,18 +58,24 @@ export function useDeposit() {
       walletApi.recordDeposit(data),
   });
 
-  // Auto-trigger deposit after approval confirms
+  // Auto-trigger deposit after approval confirms (with delay for state propagation)
   useEffect(() => {
     if (isApproveConfirmed && depositAmount && depositStep === 'approving') {
-      setDepositStep('depositing');
-      const amountInUnits = parseUnits(depositAmount, USDC_DECIMALS);
+      // Add 2-second delay to ensure approval is propagated through RPC nodes
+      const timer = setTimeout(() => {
+        setDepositStep('depositing');
+        const amountInUnits = parseUnits(depositAmount, USDC_DECIMALS);
 
-      depositWrite({
-        address: ESCROW_CONTRACT.address,
-        abi: ESCROW_CONTRACT.abi,
-        functionName: 'depositUSDC',
-        args: [amountInUnits],
-      });
+        depositWrite({
+          address: ESCROW_CONTRACT.address,
+          abi: ESCROW_CONTRACT.abi,
+          functionName: 'depositUSDC',
+          args: [amountInUnits],
+          gas: BigInt(150000), // Explicit gas limit to bypass RPC estimation failures
+        });
+      }, 2000);
+
+      return () => clearTimeout(timer);
     }
   }, [isApproveConfirmed, depositAmount, depositStep, depositWrite]);
 
@@ -164,6 +170,7 @@ export function useDeposit() {
           abi: USDC_CONTRACT.abi,
           functionName: 'approve',
           args: [ESCROW_CONTRACT.address, amountInUnits],
+          gas: BigInt(100000), // Explicit gas limit to bypass RPC estimation failures
         });
       } catch (error) {
         setDepositStep('idle');
@@ -181,6 +188,16 @@ export function useDeposit() {
 
     const errorMessage = error.message || error.toString();
 
+    // Check for user rejection (MetaMask cancel)
+    if (
+      error.code === 4001 ||
+      error.name === 'UserRejectedRequestError' ||
+      errorMessage.includes('User rejected') ||
+      errorMessage.includes('User denied transaction')
+    ) {
+      return 'Transaction cancelled. Please try again when ready.';
+    }
+
     // Check for common gas-related errors
     if (
       errorMessage.includes('insufficient funds') ||
@@ -190,7 +207,13 @@ export function useDeposit() {
       return 'Insufficient ETH for gas fees. Get free testnet ETH from https://www.alchemy.com/faucets/base-sepolia';
     }
 
-    return errorMessage;
+    // Check for network errors
+    if (errorMessage.includes('network') || errorMessage.includes('Network')) {
+      return 'Network error. Please check your connection and try again.';
+    }
+
+    // Generic fallback (avoid exposing technical details)
+    return 'Transaction failed. Please try again.';
   };
 
   const finalError = approveError || depositError || recordMutation.error;

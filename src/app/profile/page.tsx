@@ -41,7 +41,7 @@ export default function ProfilePage() {
 function ProfilePageContent() {
   const router = useRouter();
   const [showSettings, setShowSettings] = useState(false);
-  const { backend, escrow, isLoading: balanceLoading } = useBalance();
+  const { wallet, escrow, isLoading: balanceLoading } = useBalance();
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
@@ -134,7 +134,7 @@ function ProfilePageContent() {
             </div>
           </div>
           <div className="flex gap-2 mt-1">
-            <BalanceBadge label="Balance:" value={formatUSDC(backend.usdc)} />
+            <BalanceBadge label="Balance:" value={formatUSDC(wallet.usdc)} />
             <BalanceBadge label="Escrow Balance:" value={formatUSDC(escrow.usdc)} />
           </div>
           <div className="flex items-start justify-center gap-2 mt-1 text-center">
@@ -208,7 +208,7 @@ function ProfilePageContent() {
                   </div>
 
                   <div className="flex items-center gap-4 flex-wrap">
-                    <BalanceBadge label="Balance:" value={formatUSDC(backend.usdc)} />
+                    <BalanceBadge label="Balance:" value={formatUSDC(wallet.usdc)} />
                     <BalanceBadge label="Escrow:" value={formatUSDC(escrow.usdc)} />
                     <div className="h-10 w-px bg-white-10 mx-1" />
                     <div className="flex items-center gap-8">

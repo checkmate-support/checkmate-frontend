@@ -27,6 +27,7 @@ export interface GameState {
   aiDifficulty?: number;
   entryFee?: number;
   prize?: number;
+  freeGamesWinnerExemption?: boolean;
   startedAt?: Date;
   endedAt?: Date;
 }

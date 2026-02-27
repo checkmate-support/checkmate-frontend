@@ -16,7 +16,7 @@ interface WithdrawModalProps {
 
 export function WithdrawModal({ open, onClose, escrowBalance }: WithdrawModalProps) {
   const [amount, setAmount] = useState('');
-  const { withdraw, isPending, error } = useWithdraw();
+  const { withdraw, isPending, errorMessage } = useWithdraw();
   const { refetch: refetchAllBalances } = useBalance();
 
   const escrowBalanceNum = parseFloat(escrowBalance || '0');
@@ -94,10 +94,10 @@ export function WithdrawModal({ open, onClose, escrowBalance }: WithdrawModalPro
           </div>
 
           {/* Error Display */}
-          {error && (
+          {errorMessage && (
             <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
               <AlertCircle className="w-4 h-4 text-red-500" />
-              <p className="text-sm text-red-500">{error.message || 'Withdrawal failed'}</p>
+              <p className="text-sm text-red-500">{errorMessage}</p>
             </div>
           )}
 

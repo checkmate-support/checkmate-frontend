@@ -84,10 +84,47 @@ export function useWithdraw() {
         abi: ESCROW_CONTRACT.abi,
         functionName: 'withdrawUSDC',
         args: [amountInUnits],
+        gas: BigInt(150000), // Explicit gas limit to bypass RPC estimation failures
       });
     },
     [address, withdrawWrite]
   );
+
+  // Error message formatting (matches useDeposit pattern)
+  const getErrorMessage = (error: any): string | null => {
+    if (!error) return null;
+
+    const errorMessage = error.message || error.toString();
+
+    // User rejection (MetaMask cancel)
+    if (
+      error.code === 4001 ||
+      error.name === 'UserRejectedRequestError' ||
+      errorMessage.includes('User rejected') ||
+      errorMessage.includes('User denied transaction')
+    ) {
+      return 'Transaction cancelled. Please try again when ready.';
+    }
+
+    // Insufficient gas
+    if (
+      errorMessage.includes('insufficient funds') ||
+      errorMessage.includes('INSUFFICIENT_FUNDS') ||
+      errorMessage.includes('gas required exceeds allowance')
+    ) {
+      return 'Insufficient ETH for gas fees. Please get testnet ETH from faucet.';
+    }
+
+    // Network errors
+    if (errorMessage.includes('network') || errorMessage.includes('Network')) {
+      return 'Network error. Please check your connection and try again.';
+    }
+
+    // Generic fallback
+    return 'Withdrawal failed. Please try again.';
+  };
+
+  const finalError = withdrawError || recordMutation.error;
 
   return {
     withdraw,
@@ -98,6 +135,7 @@ export function useWithdraw() {
       recordMutation.isPending,
     isSuccess: isWithdrawConfirmed && recordMutation.isSuccess,
     error: withdrawError || recordMutation.error,
+    errorMessage: getErrorMessage(finalError),
     withdrawStep,
     txHash,
     withdrawHash,

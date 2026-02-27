@@ -7,6 +7,7 @@ export interface DashboardGame {
   date: Date;
   entryFee: number;
   prize?: number;
+  freeGamesWinnerExemption?: boolean;
 }
 
 /**
@@ -51,6 +52,7 @@ export function transformGameHistory(
       date: game.endedAt ? new Date(game.endedAt) : new Date(game.startedAt || Date.now()),
       entryFee: game.entryFee || 0,
       prize: result === 'WIN' ? game.prize : undefined,
+      freeGamesWinnerExemption: game.freeGamesWinnerExemption,
     };
   });
 }

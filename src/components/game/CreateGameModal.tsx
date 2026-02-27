@@ -46,6 +46,13 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
     }
   }, [timeControlPresets]);
 
+  // Set default entry fee from presets (syncs when admin updates settings)
+  useEffect(() => {
+    if (entryFeePresets.length > 0) {
+      setEntryFee(entryFeePresets[0]);
+    }
+  }, [entryFeePresets]);
+
   // Check if user has sufficient escrow balance
   const escrowBalanceNum = parseFloat(escrow.usdc || '0');
   const needsPayment =
@@ -327,23 +334,21 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                   <div>
                     <label className="block text-white font-medium mb-2">Entry Fee (USDC)</label>
 
-                    {/* Preset Buttons */}
-                    <div className="grid grid-cols-3 gap-3">
-                      {entryFeePresets.map((preset) => (
-                        <button
-                          key={`entry-fee-preset-${preset}`}
-                          type="button"
-                          onClick={() => setEntryFee(preset)}
-                          disabled={presetsLoading}
-                          className={`p-4 rounded-lg font-bold text-lg transition-all ${
-                            entryFee === preset
-                              ? 'bg-gold-accent text-black-primary shadow-lg scale-105'
-                              : 'bg-white/10 text-gray-400 hover:bg-white/20 hover:text-white'
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      ))}
+                    {/* Entry Fee Dropdown */}
+                    <div className="relative">
+                      <select
+                        value={entryFee}
+                        onChange={(e) => setEntryFee(Number(e.target.value))}
+                        disabled={presetsLoading}
+                        className="w-full px-6 py-4 pr-12 bg-[#C9934A] text-black font-semibold text-lg rounded-2xl border-2 border-transparent focus:outline-none focus:border-[#C9934A] appearance-none cursor-pointer"
+                      >
+                        {entryFeePresets.map((fee) => (
+                          <option key={`entry-fee-${fee}`} value={fee}>
+                            {fee} USDC
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black pointer-events-none" />
                     </div>
 
                     {/* Balance Info */}

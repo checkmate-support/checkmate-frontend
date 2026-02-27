@@ -11,6 +11,7 @@ interface Game {
   date: Date | string;
   entryFee: number;
   prize?: number;
+  freeGamesWinnerExemption?: boolean;
 }
 
 interface GameHistoryCardProps {
@@ -116,9 +117,16 @@ export function GameHistoryCard({ games, loading, hideHeader }: GameHistoryCardP
 
             <div className="text-right">
               {game.result === 'WIN' && game.prize && (
-                <div className="flex items-center gap-1 text-gold-accent font-bold text-sm">
-                  <Trophy className="w-4 h-4" />
-                  <span>+${game.prize}</span>
+                <div className="flex flex-col items-end gap-0.5">
+                  <div className="flex items-center gap-1 text-gold-accent font-bold text-sm">
+                    <Trophy className="w-4 h-4" />
+                    <span>+${game.prize}</span>
+                  </div>
+                  {game.freeGamesWinnerExemption && (
+                    <span className="text-[10px] font-semibold text-gold-accent/80 tracking-wide">
+                      NO FEE
+                    </span>
+                  )}
                 </div>
               )}
               {game.entryFee > 0 && (
