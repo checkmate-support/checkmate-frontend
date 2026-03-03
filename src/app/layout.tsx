@@ -9,16 +9,40 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Checkmate Arena - Play Chess, Earn Crypto",
-  description: "Compete in chess games and tournaments with cryptocurrency prizes. Play against AI or challenge players worldwide.",
-  keywords: ["chess", "crypto", "blockchain", "gaming", "tournaments", "web3"],
+  metadataBase: new URL('https://www.checkmate-arena.com'),
+  title: {
+    default: 'Checkmate Arena - Compete. Win. Earn.',
+    template: '%s | Checkmate Arena',
+  },
+  description: 'The skill-based chess platform where your moves make money. Compete in real-money matches, climb the leaderboard, and cash out your winnings with crypto.',
+  keywords: ['chess', 'crypto', 'competitive chess', 'skill-based gaming', 'blockchain', 'web3 chess', 'earn crypto'],
+  authors: [{ name: 'Checkmate Arena' }],
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://www.checkmate-arena.com',
+    siteName: 'Checkmate Arena',
+    title: 'Checkmate Arena - Compete. Win. Earn.',
+    description: 'The skill-based chess platform where your moves make money. Compete in real-money matches and cash out with crypto.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Checkmate Arena' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Checkmate Arena - Compete. Win. Earn.',
+    description: 'The skill-based chess platform where your moves make money. Compete in real-money matches and cash out with crypto.',
+    images: ['/og-image.png'],
+  },
   icons: {
     icon: [
-      {
-        url: '/favicon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
+    apple: '/apple-touch-icon.png',
+  },
+  manifest: '/manifest.json',
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
