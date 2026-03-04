@@ -30,6 +30,7 @@ export interface PlatformSettings {
   gameAcceptanceTimeoutSeconds: number;
   blockchainEnabled: boolean;
   stripeEnabled: boolean;
+  waitlistEnabled: boolean;
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;
@@ -114,6 +115,27 @@ export const settingsApi = {
    */
   async getPlatformSettings(): Promise<PlatformSettings> {
     const response = await apiClient.get<PlatformSettings>('/admin/settings');
+    return response.data;
+  },
+
+  /**
+   * Get waitlist enabled status (PUBLIC - no auth)
+   */
+  async getWaitlistEnabled(): Promise<boolean> {
+    const response = await apiClient.get<{ waitlistEnabled: boolean }>(
+      '/settings/waitlist-enabled',
+    );
+    return response.data.waitlistEnabled;
+  },
+
+  /**
+   * Update waitlist enabled status (ADMIN only)
+   */
+  async updateWaitlistEnabled(enabled: boolean): Promise<{ waitlistEnabled: boolean; message: string }> {
+    const response = await apiClient.put<{ waitlistEnabled: boolean; message: string }>(
+      '/admin/settings/waitlist-enabled',
+      { enabled },
+    );
     return response.data;
   },
 };

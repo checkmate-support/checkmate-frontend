@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/lib/api/settings';
 import { adminApi } from '@/lib/api/admin';
 import { motion } from 'framer-motion';
-import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download, Clock } from 'lucide-react';
+import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download, Clock, ToggleLeft, ToggleRight } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -64,6 +64,25 @@ export default function AdminSettingsPage() {
       setBlockchainFeePercent(blockchainFeeData.feeInPercent);
     }
   }, [blockchainFeeData]);
+
+  // Waitlist enabled state
+  const [waitlistEnabled, setWaitlistEnabled] = useState<boolean>(true);
+
+  // Sync waitlist status with fetched settings
+  useEffect(() => {
+    if (settings?.waitlistEnabled !== undefined) {
+      setWaitlistEnabled(settings.waitlistEnabled);
+    }
+  }, [settings]);
+
+  // Mutation for updating waitlist status
+  const waitlistMutation = useMutation({
+    mutationFn: (enabled: boolean) =>
+      settingsApi.updateWaitlistEnabled(enabled),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['platformSettings'] });
+    },
+  });
 
   // Mutation for updating entry fee presets
   const updateMutation = useMutation({
@@ -185,6 +204,12 @@ export default function AdminSettingsPage() {
     // Convert percentage to basis points (5% -> 500 bps)
     const basisPoints = blockchainFeePercent * 100;
     blockchainFeeMutation.mutate(basisPoints);
+  };
+
+  const handleToggleWaitlist = () => {
+    const newState = !waitlistEnabled;
+    setWaitlistEnabled(newState);
+    waitlistMutation.mutate(newState);
   };
 
   if (isLoading) {
@@ -547,11 +572,93 @@ export default function AdminSettingsPage() {
         )}
       </motion.div>
 
-      {/* 3. Blockchain Contract Management Card */}
+      {/* 3. Waitlist Toggle Card */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 md:p-6 mb-6"
+      >
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <Users className="w-5 h-5 md:w-6 md:h-6 text-gold-accent" />
+          <h2 className="text-lg md:text-xl font-bold text-white">Waitlist Mode</h2>
+        </div>
+
+        <p className="text-gray-400 text-sm mb-6">
+          Control waitlist access to the platform. When enabled, the "Play Now" button directs users to join the waitlist. When disabled, users can directly sign up and play.
+        </p>
+
+        {/* Current Status */}
+        <div className="mb-6 p-4 bg-zinc-800 rounded-lg border border-zinc-700">
+          <p className="text-sm text-gray-400 mb-2">Current Status:</p>
+          <div className="flex items-center gap-2">
+            {waitlistEnabled ? (
+              <ToggleRight className="w-6 h-6 text-green-400" />
+            ) : (
+              <ToggleLeft className="w-6 h-6 text-gray-500" />
+            )}
+            <p className="text-lg font-semibold text-white">
+              Waitlist is {waitlistEnabled ? 'Enabled' : 'Disabled'}
+            </p>
+          </div>
+        </div>
+
+        {/* Toggle Button */}
+        <button
+          onClick={handleToggleWaitlist}
+          disabled={waitlistMutation.isPending}
+          className={`w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            waitlistEnabled
+              ? 'bg-red-500 hover:bg-red-600 text-white'
+              : 'bg-gold-accent hover:bg-gold-accent/90 text-black'
+          }`}
+        >
+          {waitlistMutation.isPending ? (
+            <>
+              <RefreshCw className="w-5 h-5 animate-spin" />
+              Updating...
+            </>
+          ) : waitlistEnabled ? (
+            <>
+              <ToggleLeft className="w-5 h-5" />
+              Disable Waitlist
+            </>
+          ) : (
+            <>
+              <ToggleRight className="w-5 h-5" />
+              Enable Waitlist
+            </>
+          )}
+        </button>
+
+        {/* Success Message */}
+        {waitlistMutation.isSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm"
+          >
+            {waitlistMutation.data.message}
+          </motion.div>
+        )}
+
+        {/* Error Message */}
+        {waitlistMutation.isError && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm"
+          >
+            Failed to update waitlist status. Please try again.
+          </motion.div>
+        )}
+      </motion.div>
+
+      {/* 4. Blockchain Contract Management Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
         className="bg-zinc-900 border border-white-20 rounded-xl p-4 md:p-6"
       >
         <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">

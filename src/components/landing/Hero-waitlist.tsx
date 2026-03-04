@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { LiveStatsCard } from './LiveStatsCard';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { SignupModal } from '@/components/auth/SignupModal';
 import { WalletMinimal } from '@/components/icons';
+import { settingsApi } from '@/lib/api/settings';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -14,6 +16,13 @@ export function Hero() {
   const searchParams = useSearchParams();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
+
+  // Fetch waitlist status to determine button behavior
+  const { data: waitlistEnabled, isLoading: waitlistLoading } = useQuery({
+    queryKey: ['waitlistEnabled'],
+    queryFn: () => settingsApi.getWaitlistEnabled(),
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
 
   // Auto-open login modal if ?login=true query parameter is present
   useEffect(() => {
@@ -95,13 +104,28 @@ export function Hero() {
               transition={{ delay: 0.4, duration: 0.6 }}
               className="flex flex-col sm:flex-row gap-3 sm:gap-4"
             >
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
-              >
-                <WalletMinimal className="w-4 h-4" />
-                <span>Play Now</span>
-              </button>
+              {waitlistLoading ? (
+                <div className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary/50 text-black-primary font-medium rounded-lg min-h-[44px]">
+                  <WalletMinimal className="w-4 h-4 animate-pulse" />
+                  <span>Loading...</span>
+                </div>
+              ) : waitlistEnabled ? (
+                <Link
+                  href="#waitlist"
+                  className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
+                >
+                  <WalletMinimal className="w-4 h-4" />
+                  <span>Join Waitlist</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/signup"
+                  className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
+                >
+                  <WalletMinimal className="w-4 h-4" />
+                  <span>Play Now</span>
+                </Link>
+              )}
               <Link
                 href="#rules"
                 className="px-6 py-3 sm:py-3.5 bg-black-primary hover:bg-white/5 border border-white-20 text-white-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 text-center min-h-[44px] flex items-center justify-center"
