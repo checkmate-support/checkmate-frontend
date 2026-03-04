@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { ChessKing } from '@/components/icons';
+import Link from 'next/link';
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -79,6 +80,14 @@ export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps = {}) 
             >
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
+          </div>
+          <div className="text-right">
+            <Link
+              href="/forgot-password"
+              className="text-sm text-gold-accent hover:text-gold-accent/80 font-medium"
+            >
+              Forgot password?
+            </Link>
           </div>
         </div>
 

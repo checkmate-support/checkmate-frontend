@@ -31,6 +31,15 @@ export interface AuthResponse {
   user: UserResponse;
 }
 
+export interface ForgotPasswordDto {
+  email: string;
+}
+
+export interface ResetPasswordDto {
+  resetToken: string;
+  newPassword: string;
+}
+
 export const authApi = {
   register: async (data: RegisterDto): Promise<AuthResponse> => {
     const response = await apiClient.post('/auth/register', data);
@@ -50,5 +59,17 @@ export const authApi = {
   logout: () => {
     localStorage.removeItem('token');
     window.location.href = '/';
+  },
+
+  forgotPassword: async (email: string): Promise<{ message: string }> => {
+    const response = await apiClient.post('/auth/forgot-password', { email });
+    return response.data;
+  },
+
+  resetPassword: async (
+    data: ResetPasswordDto,
+  ): Promise<{ message: string }> => {
+    const response = await apiClient.post('/auth/reset-password', data);
+    return response.data;
   },
 };
