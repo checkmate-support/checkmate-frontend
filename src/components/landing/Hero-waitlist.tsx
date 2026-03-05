@@ -118,13 +118,13 @@ export function Hero() {
                   <span>Join Waitlist</span>
                 </Link>
               ) : (
-                <Link
-                  href="/signup"
+                <button
+                  onClick={() => setIsSignupModalOpen(true)}
                   className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
                 >
                   <WalletMinimal className="w-4 h-4" />
                   <span>Play Now</span>
-                </Link>
+                </button>
               )}
               <Link
                 href="#rules"

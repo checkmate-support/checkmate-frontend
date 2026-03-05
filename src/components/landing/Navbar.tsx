@@ -83,13 +83,13 @@ export function Navbar() {
                 <span>Join Waitlist</span>
               </Link>
             ) : (
-              <Link
-                href="/signup"
+              <button
+                onClick={() => setIsSignupModalOpen(true)}
                 className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm"
               >
                 <WalletMinimal className="w-4 h-4" />
                 <span>Play Now</span>
-              </Link>
+              </button>
             )}
           </div>
 
@@ -140,14 +140,16 @@ export function Navbar() {
                   <span>Join Waitlist</span>
                 </Link>
               ) : (
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileMenuOpen(false)}
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsSignupModalOpen(true);
+                  }}
                   className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]"
                 >
                   <WalletMinimal className="w-4 h-4" />
                   <span>Play Now</span>
-                </Link>
+                </button>
               )}
             </div>
           </motion.div>
