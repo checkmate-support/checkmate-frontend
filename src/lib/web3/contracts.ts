@@ -7,7 +7,7 @@ import escrowAbi from './escrow-abi.json';
  * Address is read from NEXT_PUBLIC_CONTRACT_ADDRESS environment variable
  */
 export const ESCROW_CONTRACT = {
-  address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x941f66D8B47d7A6B2ccfC64671fF55E0cD0Bc6C7') as `0x${string}`,
+  address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0xe2091Beee801D988af1D140b3d382433B2c51C87') as `0x${string}`,
   abi: escrowAbi,
 } as const;
 
@@ -63,5 +63,5 @@ export const ESCROW_FUNCTIONS = {
   DEPOSIT_USDC: 'depositUSDC',
   WITHDRAW_USDC: 'withdrawUSDC',
   GET_BALANCE: 'getBalance',
-  DISTRIBUTE_PRIZE: 'distributePrize',
+  TRANSFER_PRIZE: 'transferPrize',
 } as const;

@@ -138,6 +138,16 @@ export default function AdminSettingsPage() {
     },
   });
 
+  // Sync escrow balances mutation
+  const syncBalancesMutation = useMutation({
+    mutationFn: () => adminApi.syncEscrowBalances(),
+    onSuccess: () => {
+      // Refetch both blockchain stats and top users list
+      refetchBlockchainStats();
+      queryClient.invalidateQueries({ queryKey: ['topEscrowUsers'] });
+    },
+  });
+
   // Count change handlers
   const handleEntryFeeCountChange = (rawValue: string) => {
     if (rawValue === '') {
@@ -730,10 +740,58 @@ export default function AdminSettingsPage() {
 
         {/* Top 10 Users */}
         <div className="mt-6 md:mt-8">
-          <div className="flex items-center gap-2 mb-4">
-            <Users className="w-4 h-4 md:w-5 md:h-5 text-white-60" />
-            <h3 className="text-base md:text-lg font-semibold text-white-primary">Top 10 Users by Escrow Balance</h3>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 md:w-5 md:h-5 text-white-60" />
+              <h3 className="text-base md:text-lg font-semibold text-white-primary">Top 10 Users by Escrow Balance</h3>
+            </div>
+            <button
+              onClick={() => syncBalancesMutation.mutate()}
+              disabled={syncBalancesMutation.isPending}
+              className="px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed border border-blue-500/30 rounded-lg text-blue-400 text-sm font-medium transition-all flex items-center gap-2"
+              title="Sync balances from blockchain to database"
+            >
+              {syncBalancesMutation.isPending ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span className="hidden sm:inline">Syncing...</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-4 h-4" />
+                  <span className="hidden sm:inline">Refresh Balances</span>
+                </>
+              )}
+            </button>
           </div>
+
+          {/* Success Message */}
+          {syncBalancesMutation.isSuccess && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg"
+            >
+              <p className="text-green-400 text-sm">
+                Successfully synced {syncBalancesMutation.data.data.updated} users
+                {syncBalancesMutation.data.data.skipped > 0 && ` (${syncBalancesMutation.data.data.skipped} unchanged)`}
+                {syncBalancesMutation.data.data.errors > 0 && ` - ${syncBalancesMutation.data.data.errors} errors`}
+              </p>
+            </motion.div>
+          )}
+
+          {/* Error Message */}
+          {syncBalancesMutation.isError && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg"
+            >
+              <p className="text-red-400 text-sm">
+                Failed to sync balances. Please try again.
+              </p>
+            </motion.div>
+          )}
 
           {/* Mobile: Card Layout */}
           <div className="block md:hidden space-y-3">

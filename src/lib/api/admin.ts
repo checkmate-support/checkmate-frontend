@@ -215,6 +215,25 @@ export const adminApi = {
     return response.data;
   },
 
+  async syncEscrowBalances(): Promise<{
+    success: boolean;
+    data: {
+      updated: number;
+      skipped: number;
+      errors: number;
+      details: Array<{
+        userId: string;
+        username: string;
+        oldBalance: string;
+        newBalance: string;
+      }>;
+    };
+    message: string;
+  }> {
+    const response = await api.post('/admin/blockchain/sync-balances');
+    return response.data;
+  },
+
   async getTopEscrowUsers(limit: number = 10): Promise<{
     success: boolean;
     data: Array<{

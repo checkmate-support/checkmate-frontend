@@ -88,29 +88,6 @@
   },
   {
     "type": "function",
-    "name": "distributePrize",
-    "inputs": [
-      {
-        "name": "winner",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "loser",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "prizeAmount",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "emergencyWithdraw",
     "inputs": [
       {
@@ -228,6 +205,34 @@
         "name": "newOwner",
         "type": "address",
         "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "transferPrize",
+    "inputs": [
+      {
+        "name": "winner",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "loser",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "loserEntryFee",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "applyPlatformFee",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "outputs": [],
@@ -389,7 +394,7 @@
   },
   {
     "type": "event",
-    "name": "PrizeDistributed",
+    "name": "PrizeTransferred",
     "inputs": [
       {
         "name": "winner",
@@ -404,13 +409,19 @@
         "internalType": "address"
       },
       {
-        "name": "prizeAmount",
+        "name": "winnerAmount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
         "name": "platformFee",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "totalPot",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
