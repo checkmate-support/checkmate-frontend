@@ -119,7 +119,7 @@ export function Hero() {
                 </Link>
               ) : (
                 <button
-                  onClick={() => setIsSignupModalOpen(true)}
+                  onClick={() => setIsLoginModalOpen(true)}
                   className="flex items-center gap-2 px-6 py-3 sm:py-3.5 bg-gold-secondary hover:bg-gold-secondary/90 text-black-primary font-medium rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm min-h-[44px]"
                 >
                   <WalletMinimal className="w-4 h-4" />
