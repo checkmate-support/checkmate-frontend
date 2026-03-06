@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.checkmate-arena.com'),
+  metadataBase: new URL('https://checkmate-arena.com'),
   title: {
     default: 'Checkmate Arena - Compete. Win. Earn.',
     template: '%s | Checkmate Arena',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://www.checkmate-arena.com',
+    url: 'https://checkmate-arena.com',
     siteName: 'Checkmate Arena',
     title: 'Checkmate Arena - Compete. Win. Earn.',
     description: 'The skill-based chess platform where your moves make money. Compete in real-money matches and cash out with crypto.',

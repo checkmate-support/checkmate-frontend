@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://www.checkmate-arena.com/sitemap.xml
+Sitemap: https://checkmate-arena.com/sitemap.xml
