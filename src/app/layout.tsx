@@ -10,6 +10,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://checkmate-arena.com'),
+  alternates: {
+    canonical: 'https://checkmate-arena.com',
+  },
   title: {
     default: 'Checkmate Arena - Compete. Win. Earn.',
     template: '%s | Checkmate Arena',
@@ -56,8 +59,27 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    'name': 'Checkmate Arena',
+    'url': 'https://checkmate-arena.com',
+    'description': 'The skill-based chess platform where your moves make money. Compete in real-money matches, climb the leaderboard, and cash out your winnings with crypto.',
+    'publisher': {
+      '@type': 'Organization',
+      'name': 'Checkmate Arena',
+      'url': 'https://checkmate-arena.com',
+    },
+  };
+
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+      </head>
       <body className={`${inter.variable} antialiased font-sans`}>
         <ClientProviders>{children}</ClientProviders>
       </body>
