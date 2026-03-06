@@ -40,7 +40,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="#how-it-works"
+                  href="#how-to-join"
                   className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   How It Works
@@ -52,14 +52,6 @@ export function Footer() {
                   className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
                 >
                   Rules
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#leaderboard"
-                  className="text-xs sm:text-sm text-white-60 hover:text-gold-accent transition-colors"
-                >
-                  Leaderboard
                 </Link>
               </li>
             </ul>

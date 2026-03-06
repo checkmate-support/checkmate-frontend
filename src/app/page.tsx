@@ -4,7 +4,7 @@ import { Hero } from '@/components/landing/Hero-waitlist';
 import { WinnerMarquee } from '@/components/landing/WinnerMarquee';
 import { ArenaMechanics } from '@/components/landing/ArenaMechanics';
 import { HowToJoin } from '@/components/landing/HowToJoin';
-import { WaitlistSection } from '@/components/landing/WaitlistSection';
+import { Rules } from '@/components/landing/Rules';
 import { Footer } from '@/components/landing/Footer';
 
 export default function Home() {
@@ -17,7 +17,7 @@ export default function Home() {
       <WinnerMarquee />
       <ArenaMechanics />
       <HowToJoin />
-      <WaitlistSection />
+      <Rules />
       <Footer />
     </div>
   );

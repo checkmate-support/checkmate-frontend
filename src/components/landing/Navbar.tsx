@@ -3,29 +3,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useQuery } from '@tanstack/react-query';
 import { WalletMinimal, Menu, X, ChessKing } from '@/components/icons';
 import { LoginModal } from '@/components/auth/LoginModal';
 import { SignupModal } from '@/components/auth/SignupModal';
-import { settingsApi } from '@/lib/api/settings';
 
 const navItems = [
-  { label: 'How It Works', href: '#how-it-works' },
+  { label: 'How It Works', href: '#how-to-join' },
   { label: 'Rules', href: '#rules' },
-  { label: 'Leaderboard', href: '#leaderboard' },
 ];
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
-
-  // Fetch waitlist status to determine button behavior
-  const { data: waitlistEnabled, isLoading: waitlistLoading } = useQuery({
-    queryKey: ['waitlistEnabled'],
-    queryFn: () => settingsApi.getWaitlistEnabled(),
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-  });
 
   const handleSwitchToSignup = () => {
     setIsLoginModalOpen(false);
@@ -69,28 +59,13 @@ export function Navbar() {
 
           {/* Play Now Button (Desktop) */}
           <div className="hidden md:block">
-            {waitlistLoading ? (
-              <div className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent/50 text-black-primary font-medium text-sm rounded-lg">
-                <WalletMinimal className="w-4 h-4 animate-pulse" />
-                <span>Loading...</span>
-              </div>
-            ) : waitlistEnabled ? (
-              <Link
-                href="#waitlist"
-                className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm"
-              >
-                <WalletMinimal className="w-4 h-4" />
-                <span>Join Waitlist</span>
-              </Link>
-            ) : (
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm"
-              >
-                <WalletMinimal className="w-4 h-4" />
-                <span>Play Now</span>
-              </button>
-            )}
+            <button
+              onClick={() => setIsLoginModalOpen(true)}
+              className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-sm"
+            >
+              <WalletMinimal className="w-4 h-4" />
+              <span>Play Now</span>
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -125,32 +100,16 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              {waitlistLoading ? (
-                <div className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent/50 text-black-primary font-medium rounded-lg min-h-[44px]">
-                  <WalletMinimal className="w-4 h-4 animate-pulse" />
-                  <span>Loading...</span>
-                </div>
-              ) : waitlistEnabled ? (
-                <Link
-                  href="#waitlist"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]"
-                >
-                  <WalletMinimal className="w-4 h-4" />
-                  <span>Join Waitlist</span>
-                </Link>
-              ) : (
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setIsLoginModalOpen(true);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]"
-                >
-                  <WalletMinimal className="w-4 h-4" />
-                  <span>Play Now</span>
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsLoginModalOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gold-accent hover:bg-gold-accent/90 text-black-primary font-medium rounded-lg transition-all shadow-sm min-h-[44px]"
+              >
+                <WalletMinimal className="w-4 h-4" />
+                <span>Play Now</span>
+              </button>
             </div>
           </motion.div>
         )}
