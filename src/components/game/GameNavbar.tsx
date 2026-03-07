@@ -12,6 +12,8 @@ interface GameNavbarProps {
   opponentTime: number;
   onMenuClick?: () => void;
   gameType: 'PVP' | 'COMPUTER';
+  gameMode?: 'FREE' | 'PAID';
+  entryFee?: number;
 }
 
 export function GameNavbar({
@@ -22,6 +24,8 @@ export function GameNavbar({
   opponentTime,
   onMenuClick,
   gameType,
+  gameMode,
+  entryFee,
 }: GameNavbarProps) {
   const router = useRouter();
   const [showMenu, setShowMenu] = useState(false);
@@ -57,13 +61,18 @@ export function GameNavbar({
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-sm font-bold">
               {playerAvatar || playerName.charAt(0).toUpperCase()}
             </div>
-            <div className="text-left">
+            <div className="text-left space-y-0.5">
               <p className="text-sm font-bold text-white leading-none">{playerName}</p>
-              <p className="text-xs text-gray-400 leading-none mt-0.5">
+              <p className="text-[10px] text-white-60 leading-none">
                 {playerWins + playerLosses > 0
                   ? `${Math.round((playerWins / (playerWins + playerLosses)) * 100)}% (${playerWins}W-${playerLosses}L)`
                   : '0W-0L'}
               </p>
+              {gameMode === 'PAID' && entryFee && (
+                <p className="text-[10px] text-gold-accent leading-none">
+                  Entry: {entryFee} • Pot: {entryFee * 2} USDC
+                </p>
+              )}
             </div>
           </div>
         )}

@@ -238,8 +238,8 @@ export default function GamePage() {
       />
 
       {/* Desktop: Chess.com style layout */}
-      <div className="hidden lg:flex flex-col flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-6xl">
+      <div className="hidden lg:flex flex-col flex-1">
+        <div className="w-full h-full max-w-7xl mx-auto flex flex-col p-4">
           {/* Opponent Bar */}
           <div className="flex items-center justify-between bg-zinc-900 rounded-t-xl px-4 py-3 border border-zinc-800">
             <div className="flex items-center gap-3">
@@ -248,23 +248,30 @@ export default function GamePage() {
                   ? 'AI'
                   : (opponent?.username?.charAt(0).toUpperCase() || 'O')}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col gap-0.5">
                 <p className="font-bold text-white">
                   {gameState?.type === 'COMPUTER'
                     ? `AI (${gameState.aiDifficulty})`
                     : opponent?.username || 'Waiting...'}
                 </p>
                 {gameState?.type !== 'COMPUTER' && opponent && (
-                  <p className="text-sm text-gray-400">
-                    {(() => {
-                      const total = (opponent.wins || 0) + (opponent.losses || 0) + (opponent.draws || 0);
-                      const wr = total > 0 ? Math.round(((opponent.wins || 0) / total) * 100) : 0;
-                      const record = (opponent.draws || 0) > 0
-                        ? `${opponent.wins}W-${opponent.losses}L-${opponent.draws}D`
-                        : `${opponent.wins || 0}W-${opponent.losses || 0}L`;
-                      return `${wr}% (${record})`;
-                    })()}
-                  </p>
+                  <div className="text-xs space-y-0.5">
+                    <div className="text-white-60">
+                      {(() => {
+                        const total = (opponent.wins || 0) + (opponent.losses || 0) + (opponent.draws || 0);
+                        const wr = total > 0 ? Math.round(((opponent.wins || 0) / total) * 100) : 0;
+                        const record = (opponent.draws || 0) > 0
+                          ? `${opponent.wins}W-${opponent.losses}L-${opponent.draws}D`
+                          : `${opponent.wins || 0}W-${opponent.losses || 0}L`;
+                        return `${wr}% (${record})`;
+                      })()}
+                    </div>
+                    {gameState?.mode === 'PAID' && gameState?.entryFee && (
+                      <div className="text-gold-accent">
+                        Entry: {gameState.entryFee} USDC • Pot: {gameState.entryFee * 2} USDC
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -289,27 +296,29 @@ export default function GamePage() {
             )}
           </div>
 
-          {/* Main Row: Board + Side Panel */}
-          <div className="flex gap-0">
+          {/* Main Grid: Board + Side Panel */}
+          <div className="grid grid-cols-[1fr_320px] gap-0 flex-1 min-h-0">
             {/* Chess Board */}
-            <div className="flex-2 min-w-0">
-              {gameState ? (
-                <ChessBoard
-                  fen={gameState.fen}
-                  onMove={makeMove}
-                  orientation={playerColor}
-                  isPlayerTurn={isPlayerTurn}
-                  disabled={gameState.status !== 'IN_PROGRESS'}
-                />
-              ) : (
-                <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center">
-                  <p className="text-gray-500">Loading game...</p>
-                </div>
-              )}
+            <div className="flex items-center justify-center p-4 overflow-hidden h-full">
+              <div className="aspect-square" style={{ width: 'min(100%, calc(100vh - 200px), 800px)', height: 'min(100%, calc(100vh - 200px), 800px)' }}>
+                {gameState ? (
+                  <ChessBoard
+                    fen={gameState.fen}
+                    onMove={makeMove}
+                    orientation={playerColor}
+                    isPlayerTurn={isPlayerTurn}
+                    disabled={gameState.status !== 'IN_PROGRESS'}
+                  />
+                ) : (
+                  <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center">
+                    <p className="text-gray-500">Loading game...</p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Side Panel: Move History + Controls */}
-            <div className="flex-1 max-w-[300px] bg-zinc-900 border-l border-zinc-800 flex flex-col">
+            <div className="bg-zinc-900 border-l border-zinc-800 flex flex-col overflow-hidden">
               {/* Move History */}
               <div className="flex-1 overflow-hidden flex flex-col">
                 <div className="px-4 py-3 border-b border-zinc-800">
@@ -369,19 +378,26 @@ export default function GamePage() {
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-sm font-bold">
                 {currentPlayer?.username?.charAt(0).toUpperCase() || 'Y'}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-col gap-0.5">
                 <p className="font-bold text-white">{currentPlayer?.username || 'You'}</p>
                 {currentPlayer && (
-                  <p className="text-sm text-gray-400">
-                    {(() => {
-                      const total = (currentPlayer.wins || 0) + (currentPlayer.losses || 0) + (currentPlayer.draws || 0);
-                      const wr = total > 0 ? Math.round(((currentPlayer.wins || 0) / total) * 100) : 0;
-                      const record = (currentPlayer.draws || 0) > 0
-                        ? `${currentPlayer.wins}W-${currentPlayer.losses}L-${currentPlayer.draws}D`
-                        : `${currentPlayer.wins || 0}W-${currentPlayer.losses || 0}L`;
-                      return `${wr}% (${record})`;
-                    })()}
-                  </p>
+                  <div className="text-xs space-y-0.5">
+                    <div className="text-white-60">
+                      {(() => {
+                        const total = (currentPlayer.wins || 0) + (currentPlayer.losses || 0) + (currentPlayer.draws || 0);
+                        const wr = total > 0 ? Math.round(((currentPlayer.wins || 0) / total) * 100) : 0;
+                        const record = (currentPlayer.draws || 0) > 0
+                          ? `${currentPlayer.wins}W-${currentPlayer.losses}L-${currentPlayer.draws}D`
+                          : `${currentPlayer.wins || 0}W-${currentPlayer.losses || 0}L`;
+                        return `${wr}% (${record})`;
+                      })()}
+                    </div>
+                    {gameState?.mode === 'PAID' && gameState?.entryFee && (
+                      <div className="text-gold-accent">
+                        Entry: {gameState.entryFee} USDC • Pot: {gameState.entryFee * 2} USDC
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -412,9 +428,9 @@ export default function GamePage() {
       <div className="lg:hidden flex flex-col flex-1">
         {/* Navbar */}
         <GameNavbar
-          playerName={user?.username || 'Player'}
-          playerWins={currentPlayer?.wins || 0}
-          playerLosses={currentPlayer?.losses || 0}
+          playerName={opponent?.username || 'Opponent'}
+          playerWins={opponent?.wins || 0}
+          playerLosses={opponent?.losses || 0}
           opponentTime={
             gameState
               ? playerColor === 'white'
@@ -423,6 +439,8 @@ export default function GamePage() {
               : 0
           }
           gameType={gameState?.type === 'COMPUTER' ? 'COMPUTER' : 'PVP'}
+          gameMode={gameState?.mode as 'FREE' | 'PAID' | undefined}
+          entryFee={gameState?.entryFee}
         />
 
         {/* Opponent Timer Bar */}
