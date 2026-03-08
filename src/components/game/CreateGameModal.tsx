@@ -544,7 +544,11 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                   </button>
                   <button
                     type="submit"
-                    disabled={createGameMutation.isPending || isDepositPending}
+                    disabled={
+                      createGameMutation.isPending ||
+                      isDepositPending ||
+                      (needsPayment && parseFloat(wallet.usdc || '0') < entryFee)
+                    }
                     className="flex-1 px-6 py-4 bg-[#C9934A] hover:bg-[#C9934A]/90 text-black font-bold text-lg rounded-3xl uppercase transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isDepositPending && depositStep === 'approving' && 'APPROVING...'}
