@@ -297,10 +297,10 @@ export default function GamePage() {
           </div>
 
           {/* Main Grid: Board + Side Panel */}
-          <div className="grid grid-cols-[1fr_320px] gap-0 flex-1 min-h-0">
+          <div className="grid grid-cols-[1fr_320px] lg:grid-cols-[1fr_360px] gap-0 flex-1 min-h-0">
             {/* Chess Board */}
-            <div className="flex items-center justify-center p-4 overflow-hidden h-full">
-              <div className="aspect-square" style={{ width: 'min(100%, calc(100vh - 200px), 800px)', height: 'min(100%, calc(100vh - 200px), 800px)' }}>
+            <div className="flex items-center justify-center p-2 md:p-4 overflow-hidden h-full">
+              <div className="aspect-square" style={{ width: 'min(100%, calc(100vh - 180px), 1000px)', height: 'min(100%, calc(100vh - 180px), 1000px)' }}>
                 {gameState ? (
                   <ChessBoard
                     fen={gameState.fen}
