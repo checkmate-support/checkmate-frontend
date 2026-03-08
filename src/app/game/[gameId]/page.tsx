@@ -307,7 +307,7 @@ export default function GamePage() {
                     onMove={makeMove}
                     orientation={playerColor}
                     isPlayerTurn={isPlayerTurn}
-                    disabled={gameState.status !== 'IN_PROGRESS'}
+                    disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
                   />
                 ) : (
                   <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center">
@@ -467,7 +467,7 @@ export default function GamePage() {
               onMove={makeMove}
               orientation={playerColor}
               isPlayerTurn={isPlayerTurn}
-              disabled={gameState.status !== 'IN_PROGRESS'}
+              disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
             />
           ) : (
             <div className="w-full aspect-square bg-zinc-900 rounded-lg flex items-center justify-center">
