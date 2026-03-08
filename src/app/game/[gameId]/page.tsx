@@ -82,6 +82,14 @@ export default function GamePage() {
     return minutes * 60 * 1000; // Convert to milliseconds
   };
 
+  // Format time for display (milliseconds to M:SS)
+  const formatTime = (ms: number) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
   const handleResign = () => {
     if (isResigning || gameState?.status !== 'IN_PROGRESS') return;
     setShowResignConfirm(true);
@@ -237,11 +245,49 @@ export default function GamePage() {
         onClose={() => setShowGameOver(false)}
       />
 
-      {/* Desktop: Chess.com style layout */}
-      <div className="hidden lg:flex flex-col flex-1">
-        <div className="w-full h-full max-w-7xl mx-auto flex flex-col p-4">
-          {/* Opponent Bar */}
-          <div className="flex items-center justify-between bg-zinc-900 rounded-t-xl px-4 py-3 border border-zinc-800">
+      {/* UNIFIED RESPONSIVE LAYOUT - Single component tree, no unmount/remount */}
+      <div className="flex flex-col flex-1">
+        {/* Mobile Navbar - Only visible on mobile */}
+        <div className="lg:hidden">
+          <GameNavbar
+            playerName={opponent?.username || 'Opponent'}
+            playerWins={opponent?.wins || 0}
+            playerLosses={opponent?.losses || 0}
+            opponentTime={
+              gameState
+                ? playerColor === 'white'
+                  ? gameState.blackTime || 0
+                  : gameState.whiteTime || 0
+                : 0
+            }
+            gameType={gameState?.type === 'COMPUTER' ? 'COMPUTER' : 'PVP'}
+            gameMode={gameState?.mode as 'FREE' | 'PAID' | undefined}
+            entryFee={gameState?.entryFee}
+          />
+        </div>
+
+        {/* Mobile Timer Bars - Only visible on mobile */}
+        {gameState && (
+          <div className="lg:hidden">
+            <TimerBar
+              time={playerColor === 'white' ? gameState.blackTime || 0 : gameState.whiteTime || 0}
+              maxTime={getMaxTime(gameState.timeControl)}
+              isActive={!isPlayerTurn && gameState.status === 'IN_PROGRESS'}
+              playerName={
+                gameState.type === 'COMPUTER'
+                  ? `AI (${gameState.aiDifficulty})`
+                  : opponent?.username || 'Opponent'
+              }
+              color={playerColor === 'white' ? 'black' : 'white'}
+              position="top"
+            />
+          </div>
+        )}
+
+        {/* Main Content Container */}
+        <div className="flex flex-col flex-1 w-full max-w-7xl mx-auto p-2 lg:p-4 min-h-0">
+          {/* Desktop Opponent Bar - Only visible on desktop */}
+          <div className="hidden lg:flex items-center justify-between bg-zinc-900 rounded-t-xl px-4 py-3 border border-zinc-800 transition-all duration-300 flex-shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white text-sm font-bold">
                 {gameState?.type === 'COMPUTER'
@@ -296,13 +342,23 @@ export default function GamePage() {
             )}
           </div>
 
-          {/* Main Grid: Board + Side Panel */}
-          <div className="grid grid-cols-[1fr_320px] lg:grid-cols-[1fr_360px] gap-0 flex-1 min-h-0">
-            {/* Chess Board */}
-            <div className="flex items-center justify-center p-2 md:p-4 overflow-hidden h-full">
-              <div className="aspect-square" style={{ width: 'min(100%, calc(100vh - 180px), 1000px)', height: 'min(100%, calc(100vh - 180px), 1000px)' }}>
+          {/* Main Grid: Board + Sidebar (responsive) */}
+          <div
+            className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-0 flex-1 min-h-0"
+            style={{ maxHeight: 'calc(100vh - 180px)' }}
+          >
+            {/* Chess Board Container */}
+            <div className="flex items-center justify-center p-2 md:p-4 lg:bg-zinc-950 overflow-hidden flex-1 min-h-0 transition-all duration-300">
+              <div
+                className="w-full aspect-square mx-auto"
+                style={{
+                  maxWidth: 'min(100%, calc(100vw - 1rem), calc(100dvh - 16rem))',
+                  maxHeight: 'min(100%, calc(100vw - 1rem), calc(100dvh - 16rem))'
+                }}
+              >
                 {gameState ? (
                   <ChessBoard
+                    key={`board-${gameId}-${playerColor}`}
                     fen={gameState.fen}
                     onMove={makeMove}
                     orientation={playerColor}
@@ -310,15 +366,15 @@ export default function GamePage() {
                     disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
                   />
                 ) : (
-                  <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center">
+                  <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center rounded-lg">
                     <p className="text-gray-500">Loading game...</p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Side Panel: Move History + Controls */}
-            <div className="bg-zinc-900 border-l border-zinc-800 flex flex-col overflow-hidden">
+            {/* Desktop Side Panel - Only visible on desktop */}
+            <div className="hidden lg:flex bg-zinc-900 border-l border-zinc-800 flex-col overflow-hidden transition-all duration-300">
               {/* Move History */}
               <div className="flex-1 overflow-hidden flex flex-col">
                 <div className="px-4 py-3 border-b border-zinc-800">
@@ -372,8 +428,8 @@ export default function GamePage() {
             </div>
           </div>
 
-          {/* Player Bar */}
-          <div className="flex items-center justify-between bg-zinc-900 rounded-b-xl px-4 py-3 border border-t-0 border-zinc-800">
+          {/* Desktop Player Bar - Only visible on desktop */}
+          <div className="hidden lg:flex items-center justify-between bg-zinc-900 rounded-b-xl px-4 py-3 border border-t-0 border-zinc-800 transition-all duration-300 flex-shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-sm font-bold">
                 {currentPlayer?.username?.charAt(0).toUpperCase() || 'Y'}
@@ -422,77 +478,28 @@ export default function GamePage() {
             )}
           </div>
         </div>
-      </div>
 
-      {/* Mobile: Chess.com style layout */}
-      <div className="lg:hidden flex flex-col flex-1">
-        {/* Navbar */}
-        <GameNavbar
-          playerName={opponent?.username || 'Opponent'}
-          playerWins={opponent?.wins || 0}
-          playerLosses={opponent?.losses || 0}
-          opponentTime={
-            gameState
-              ? playerColor === 'white'
-                ? gameState.blackTime || 0
-                : gameState.whiteTime || 0
-              : 0
-          }
-          gameType={gameState?.type === 'COMPUTER' ? 'COMPUTER' : 'PVP'}
-          gameMode={gameState?.mode as 'FREE' | 'PAID' | undefined}
-          entryFee={gameState?.entryFee}
-        />
-
-        {/* Opponent Timer Bar */}
+        {/* Mobile Player Timer Bar - Only visible on small mobile */}
         {gameState && (
-          <TimerBar
-            time={playerColor === 'white' ? gameState.blackTime || 0 : gameState.whiteTime || 0}
-            maxTime={getMaxTime(gameState.timeControl)}
-            isActive={!isPlayerTurn && gameState.status === 'IN_PROGRESS'}
-            playerName={
-              gameState.type === 'COMPUTER'
-                ? `AI (${gameState.aiDifficulty})`
-                : opponent?.username || 'Opponent'
-            }
-            color={playerColor === 'white' ? 'black' : 'white'}
-            position="top"
-          />
+          <div className="md:hidden lg:hidden">
+            <TimerBar
+              time={playerColor === 'white' ? gameState.whiteTime || 0 : gameState.blackTime || 0}
+              maxTime={getMaxTime(gameState.timeControl)}
+              isActive={isPlayerTurn && gameState.status === 'IN_PROGRESS'}
+              playerName={currentPlayer?.username || 'You'}
+              color={playerColor}
+              position="bottom"
+            />
+          </div>
         )}
 
-        {/* ChessBoard - Fills available space */}
-        <div className="flex-1 flex items-center justify-center p-2 bg-zinc-950">
-          {gameState ? (
-            <ChessBoard
-              fen={gameState.fen}
-              onMove={makeMove}
-              orientation={playerColor}
-              isPlayerTurn={isPlayerTurn}
-              disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
-            />
-          ) : (
-            <div className="w-full aspect-square bg-zinc-900 rounded-lg flex items-center justify-center">
-              <p className="text-gray-500">Loading game...</p>
-            </div>
-          )}
+        {/* Mobile Move History - Only visible on small mobile */}
+        <div className="md:hidden lg:hidden">
+          <CompactMoveHistory moves={gameState?.moves || []} />
         </div>
 
-        {/* Player Timer Bar */}
-        {gameState && (
-          <TimerBar
-            time={playerColor === 'white' ? gameState.whiteTime || 0 : gameState.blackTime || 0}
-            maxTime={getMaxTime(gameState.timeControl)}
-            isActive={isPlayerTurn && gameState.status === 'IN_PROGRESS'}
-            playerName={currentPlayer?.username || 'You'}
-            color={playerColor}
-            position="bottom"
-          />
-        )}
-
-        {/* Move History - Collapsible */}
-        <CompactMoveHistory moves={gameState?.moves || []} />
-
-        {/* Bottom Controls - Sticky */}
-        <div className="bg-zinc-900 border-t border-zinc-700 p-4 flex gap-2">
+        {/* Mobile Bottom Controls - Only visible on small mobile */}
+        <div className="md:hidden lg:hidden bg-zinc-900 border-t border-zinc-700 p-4 flex gap-2">
           <button
             onClick={handleResign}
             disabled={isResigning || !gameState || gameState.status !== 'IN_PROGRESS'}
@@ -509,6 +516,28 @@ export default function GamePage() {
               Draw
             </button>
           )}
+        </div>
+
+        {/* Medium Mobile Minimal Layout (768px-1023px) - Horizontal */}
+        <div className="hidden md:flex lg:hidden bg-zinc-900 border-t border-zinc-700 px-4 py-2.5 items-center justify-between">
+          {/* Timer Display - Left Aligned */}
+          {gameState && (
+            <div className="flex items-center gap-2.5">
+              <div className={`w-2.5 h-2.5 rounded-full ${isPlayerTurn && gameState.status === 'IN_PROGRESS' ? 'bg-green-500 animate-pulse' : 'bg-gray-500'}`}></div>
+              <span className="text-base font-mono font-bold text-white">
+                {formatTime(playerColor === 'white' ? gameState.whiteTime || 0 : gameState.blackTime || 0)}
+              </span>
+            </div>
+          )}
+
+          {/* Action Button - Right Aligned */}
+          <button
+            onClick={handleResign}
+            disabled={isResigning || !gameState || gameState.status !== 'IN_PROGRESS'}
+            className="px-4 py-2 bg-red-600 hover:bg-red-500 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+          >
+            {isResigning ? 'Resigning...' : 'Resign'}
+          </button>
         </div>
       </div>
     </div>
