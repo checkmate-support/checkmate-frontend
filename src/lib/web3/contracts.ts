@@ -2,21 +2,21 @@ import escrowAbi from './escrow-abi.json';
 
 /**
  * CheckmateArenaEscrow Contract
- * Deployed on Base Sepolia Testnet
- * Network: Base Sepolia (Chain ID: 84532)
+ * Deployed on Base Mainnet
+ * Network: Base (Chain ID: 8453)
  * Address is read from NEXT_PUBLIC_CONTRACT_ADDRESS environment variable
  */
 export const ESCROW_CONTRACT = {
-  address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0xe2091Beee801D988af1D140b3d382433B2c51C87') as `0x${string}`,
+  address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x0088B015f6eBE496DaF72Cc886E58d99DB1549A3') as `0x${string}`,
   abi: escrowAbi,
 } as const;
 
 /**
  * USDC Token Contract
- * Base Sepolia Testnet USDC
+ * Base Mainnet USDC (Official Circle USDC)
  */
 export const USDC_CONTRACT = {
-  address: '0x036CbD53842c5426634e7929541eC2318f3dCF7e' as `0x${string}`,
+  address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as `0x${string}`,
   abi: [
     // ERC20 Standard ABI (minimal for approve + allowance)
     {

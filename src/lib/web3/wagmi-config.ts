@@ -1,6 +1,6 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { http, fallback } from 'viem';
-import { baseSepolia } from 'wagmi/chains';
+import { base } from 'wagmi/chains';
 
 // Get environment variables
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!;
@@ -15,16 +15,16 @@ if (!projectId) {
 export const config = getDefaultConfig({
   appName: 'Checkmate Arena',
   projectId,
-  chains: [baseSepolia],
+  chains: [base],
   ssr: false, // Disable SSR - WalletConnect requires browser APIs (indexedDB)
   transports: {
-    [baseSepolia.id]: fallback([
-      http('https://sepolia.base.org'),                      // Primary: Official Base endpoint
-      http('https://base-sepolia-rpc.publicnode.com'),       // Fallback 1: PublicNode
-      http('https://base-sepolia.gateway.tatum.io'),         // Fallback 2: Tatum
+    [base.id]: fallback([
+      http('https://mainnet.base.org'),                      // Primary: Official Base endpoint
+      http('https://base.gateway.tenderly.co'),              // Fallback 1: Tenderly
+      http('https://base-rpc.publicnode.com'),               // Fallback 2: PublicNode
     ]),
   },
 });
 
 // Export chain for easy access
-export { baseSepolia };
+export { base };

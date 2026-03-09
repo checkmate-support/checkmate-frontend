@@ -1,14 +1,14 @@
-import { baseSepolia } from 'wagmi/chains';
+import { base } from 'wagmi/chains';
 
 /**
  * Supported Blockchain Networks
  */
-export const SUPPORTED_CHAINS = [baseSepolia] as const;
+export const SUPPORTED_CHAINS = [base] as const;
 
 /**
  * Default Chain for the Application
  */
-export const DEFAULT_CHAIN = baseSepolia;
+export const DEFAULT_CHAIN = base;
 
 /**
  * Chain IDs
