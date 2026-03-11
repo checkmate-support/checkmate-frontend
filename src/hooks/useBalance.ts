@@ -90,6 +90,7 @@ export function useBalance() {
   // Blockchain balance - Native ETH
   const { data: ethBalance, refetch: refetchETH } = useWagmiBalance({
     address: address,
+    chainId: 8453, // Force Base Mainnet (prevents wrong network balance fetch)
     query: {
       enabled: isConnected && !!address,
       refetchInterval: 15_000, // poll every 15s to keep ETH balance fresh
