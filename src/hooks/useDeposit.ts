@@ -145,7 +145,7 @@ export function useDeposit() {
       setEthBalanceError(null);
       if (wallet.isEthBalanceLow) {
         const error = new Error(
-          'Insufficient ETH for gas fees. You need at least 0.001 ETH in your wallet to pay for transaction fees. Please add ETH to your wallet to continue.'
+          'Insufficient ETH for gas fees. You need at least 0.0004 ETH in your wallet to pay for transaction fees. Please add ETH to your wallet to continue.'
         );
         setEthBalanceError(error.message);
         throw error;

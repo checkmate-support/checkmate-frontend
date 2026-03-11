@@ -119,8 +119,8 @@ export function useBalance() {
     ? formatUnits(ethBalance.value, 18) // ETH has 18 decimals
     : '0';
 
-  // Check if ETH balance is low (< 0.0005 ETH for gas)
-  const isEthBalanceLow = ethBalance ? ethBalance.value < BigInt('500000000000000') : true; // < 0.0005 ETH
+  // Check if ETH balance is low (< 0.0004 ETH for gas)
+  const isEthBalanceLow = ethBalance ? ethBalance.value < BigInt('400000000000000') : true; // < 0.0004 ETH
 
   // Refetch all balances
   const refetchAll = async () => {
