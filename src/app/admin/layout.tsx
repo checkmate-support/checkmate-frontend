@@ -15,8 +15,7 @@ import {
   Shield,
   Settings,
   Menu,
-  X,
-  Bell
+  X
 } from 'lucide-react';
 import { ChessKing } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -57,7 +56,6 @@ export default function AdminLayout({
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/invite-codes', label: 'Invite Codes', icon: Ticket },
     { href: '/admin/games', label: 'Game History', icon: GamepadIcon },
-    { href: '/admin/notifications', label: 'Notifications', icon: Bell },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
