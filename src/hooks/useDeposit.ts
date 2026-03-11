@@ -145,7 +145,7 @@ export function useDeposit() {
       setEthBalanceError(null);
       if (wallet.isEthBalanceLow) {
         const error = new Error(
-          'Insufficient ETH for gas fees. You need at least 0.001 ETH in your wallet to pay for transaction fees. Get free testnet ETH from https://www.alchemy.com/faucets/base-sepolia'
+          'Insufficient ETH for gas fees. You need at least 0.001 ETH in your wallet to pay for transaction fees. Please add ETH to your wallet to continue.'
         );
         setEthBalanceError(error.message);
         throw error;
@@ -204,7 +204,7 @@ export function useDeposit() {
       errorMessage.includes('INSUFFICIENT_FUNDS') ||
       errorMessage.includes('gas required exceeds allowance')
     ) {
-      return 'Insufficient ETH for gas fees. Get free testnet ETH from https://www.alchemy.com/faucets/base-sepolia';
+      return 'Insufficient ETH for gas fees. Please add ETH to your wallet to continue.';
     }
 
     // Check for network errors

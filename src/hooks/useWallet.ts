@@ -24,6 +24,6 @@ export function useWallet() {
     connectors,
 
     // Derived state
-    isWrongNetwork: isConnected && chain?.id !== 84532, // Base Sepolia
+    isWrongNetwork: isConnected && chain?.id !== 8453, // Base Mainnet
   };
 }

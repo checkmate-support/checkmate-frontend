@@ -407,24 +407,14 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           {isEthBalanceLow ? '⚠️ Low ETH Balance' : 'ℹ️ Gas Fees Required'}
                         </p>
                         <p className="text-white-80 text-xs">
-                          {isEthBalanceLow ? (
+                          You need ETH in your wallet to pay for gas fees (~$0.01-0.10 per transaction).
+                          Your current balance: <span className="font-semibold">{wallet.ethFormatted}</span>
+                          {isEthBalanceLow && (
                             <>
-                              You need ETH in your wallet to pay for gas fees (~$0.01-0.10 per transaction).
-                              Your current balance: <span className="font-semibold">{wallet.ethFormatted}</span>
                               <br />
-                              <a
-                                href="https://www.alchemy.com/faucets/base-sepolia"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-400 hover:text-blue-300 underline mt-1 inline-block"
-                              >
-                                Get free testnet ETH from faucet →
-                              </a>
-                            </>
-                          ) : (
-                            <>
-                              Transactions require ETH for gas fees (~$0.01-0.10).
-                              Your current balance: <span className="font-semibold">{wallet.ethFormatted}</span>
+                              <span className="text-yellow-400 text-sm">
+                                Please add ETH to your wallet to continue.
+                              </span>
                             </>
                           )}
                         </p>
@@ -476,7 +466,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           </p>
                           {approveHash && (
                             <a
-                              href={`https://sepolia.basescan.org/tx/${approveHash}`}
+                              href={`https://basescan.org/tx/${approveHash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-blue-400 hover:underline"
@@ -502,7 +492,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                           </p>
                           {depositHash && (
                             <a
-                              href={`https://sepolia.basescan.org/tx/${depositHash}`}
+                              href={`https://basescan.org/tx/${depositHash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-blue-400 hover:underline"

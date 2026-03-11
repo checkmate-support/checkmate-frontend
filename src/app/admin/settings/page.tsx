@@ -556,7 +556,7 @@ export default function AdminSettingsPage() {
               Gas Cost: {blockchainFeeMutation.data.gasCost} ETH
             </p>
             <a
-              href={`https://sepolia.basescan.org/tx/${blockchainFeeMutation.data.txHash}`}
+              href={`https://basescan.org/tx/${blockchainFeeMutation.data.txHash}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-gold-accent hover:underline flex items-center gap-1 mt-2"
@@ -727,7 +727,7 @@ export default function AdminSettingsPage() {
               Successfully withdrawn {withdrawFeesMutation.data.data.amount} USDC
             </p>
             <a
-              href={`https://sepolia.basescan.org/tx/${withdrawFeesMutation.data.data.txHash}`}
+              href={`https://basescan.org/tx/${withdrawFeesMutation.data.data.txHash}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-blue-400 hover:underline flex items-center gap-1"

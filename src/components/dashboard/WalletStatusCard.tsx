@@ -72,7 +72,7 @@ export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
               {address?.slice(0, 6)}...{address?.slice(-4)}
             </p>
             <p className="text-xs text-white-60">
-              {chain?.name || 'Base Sepolia'}
+              {chain?.name || 'Base'}
             </p>
           </div>
         </div>
@@ -135,15 +135,7 @@ export function WalletStatusCard({ onConnect }: WalletStatusCardProps) {
           {wallet.isEthBalanceLow && (
             <div className="mb-3 p-2 bg-red-500/10 border border-red-500/30 rounded-lg">
               <p className="text-xs text-red-500 font-medium">
-                Low ETH balance. You need ETH for gas fees.{' '}
-                <a
-                  href="https://www.alchemy.com/faucets/base-sepolia"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-red-400"
-                >
-                  Get free ETH →
-                </a>
+                Low ETH balance. You need ETH for gas fees. Please add ETH to your wallet to continue.
               </p>
             </div>
           )}
