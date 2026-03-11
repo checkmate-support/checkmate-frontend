@@ -6,6 +6,7 @@ import { WagmiProvider } from 'wagmi';
 import { ReactNode, useState } from 'react';
 import { config } from '@/lib/web3/wagmi-config';
 import { useWalletSync } from '@/hooks/useWalletSync';
+import { AuthProvider } from '@/contexts/AuthContext';
 
 import '@rainbow-me/rainbowkit/styles.css';
 
@@ -32,7 +33,9 @@ export function Providers({ children }: { children: ReactNode }) {
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider>
-          <WalletSyncProvider>{children}</WalletSyncProvider>
+          <AuthProvider>
+            <WalletSyncProvider>{children}</WalletSyncProvider>
+          </AuthProvider>
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>

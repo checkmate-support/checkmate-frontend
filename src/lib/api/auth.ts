@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient, setAccessToken } from './client';
 
 export interface RegisterDto {
   email: string;
@@ -21,9 +21,11 @@ export interface UserResponse {
   eloRating: number;
   balance: string;
   verified: boolean;
+  banned: boolean;
   role: 'USER' | 'ADMIN';
   freeGamesRemaining: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthResponse {
@@ -43,11 +45,13 @@ export interface ResetPasswordDto {
 export const authApi = {
   register: async (data: RegisterDto): Promise<AuthResponse> => {
     const response = await apiClient.post('/auth/register', data);
+    setAccessToken(response.data.accessToken);
     return response.data;
   },
 
   login: async (data: LoginDto): Promise<AuthResponse> => {
     const response = await apiClient.post('/auth/login', data);
+    setAccessToken(response.data.accessToken);
     return response.data;
   },
 
@@ -56,9 +60,15 @@ export const authApi = {
     return response.data;
   },
 
-  logout: () => {
-    localStorage.removeItem('token');
-    window.location.href = '/';
+  logout: async (): Promise<void> => {
+    await apiClient.post('/auth/logout');
+    setAccessToken(null);
+  },
+
+  refresh: async (): Promise<{ accessToken: string }> => {
+    const response = await apiClient.post('/auth/refresh');
+    setAccessToken(response.data.accessToken);
+    return response.data;
   },
 
   forgotPassword: async (email: string): Promise<{ message: string }> => {

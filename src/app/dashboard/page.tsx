@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAccount, useDisconnect } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
-import { authApi, UserResponse } from '@/lib/api/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useBalance } from '@/hooks/useBalance';
 import { useGameHistory } from '@/hooks/useGameHistory';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
@@ -49,9 +49,8 @@ function DashboardPageContent() {
   const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
   const { openConnectModal } = useConnectModal();
+  const { user, isLoading: authLoading, logout } = useAuth();
   const { backend, escrow, wallet, isLoading: balanceLoading } = useBalance();
-  const [user, setUser] = useState<UserResponse | null>(null);
-  const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [matchmakingAutoOpen, setMatchmakingAutoOpen] = useState<{
@@ -85,29 +84,14 @@ function DashboardPageContent() {
     }
   };
 
+  // Redirect to homepage if not authenticated
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          router.push('/');
-          return;
-        }
+    if (!authLoading && !user) {
+      router.push('/');
+    }
+  }, [authLoading, user, router]);
 
-        const userData = await authApi.getCurrentUser();
-        setUser(userData);
-      } catch (error) {
-        console.error('Failed to fetch user:', error);
-        router.push('/');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, [router]);
-
-  if (loading) {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-black-primary flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -144,11 +128,6 @@ function DashboardPageContent() {
   const currentUserRank = leaderboardData?.players.find(
     (player) => player.id === user?.id
   )?.rank;
-
-  const handleLogout = () => {
-    authApi.logout();
-    router.push('/');
-  };
 
   // Format USDC balance - remove trailing zeros
   const formatUSDC = (value: string) => {
@@ -255,7 +234,7 @@ function DashboardPageContent() {
                         </button>
                         <button
                           onClick={() => {
-                            handleLogout();
+                            logout();
                             setShowUserMenu(false);
                           }}
                           className="w-full px-4 py-3 text-left text-sm text-red-400 hover:bg-zinc-800 transition-colors flex items-center gap-3"
