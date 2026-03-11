@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useGameSocket } from '@/hooks/useGameSocket';
@@ -9,15 +9,19 @@ import { GameNavbar } from '@/components/game/GameNavbar';
 import { TimerBar } from '@/components/game/TimerBar';
 import { CompactMoveHistory } from '@/components/game/CompactMoveHistory';
 import { GameOverModal } from '@/components/game/GameOverModal';
-import { getUserIdFromToken, getCurrentUser } from '@/lib/auth-utils';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function GamePage() {
   const params = useParams();
   const router = useRouter();
-  const gameId = params?.gameId as string;
+  const searchParams = useSearchParams();
+  const { user, isLoading: authLoading } = useAuth();
 
-  const userId = getUserIdFromToken();
-  const user = getCurrentUser();
+  // Support both direct gameId route and session-based query param
+  const gameId = params?.gameId as string | undefined;
+  const sessionId = searchParams?.get('session') || undefined;
+
+  const userId = user?.id;
 
   const [showDrawOffer, setShowDrawOffer] = useState(false);
   const [showGameOver, setShowGameOver] = useState(false);
@@ -25,12 +29,15 @@ export default function GamePage() {
   const [mounted, setMounted] = useState(false);
   const [isResigning, setIsResigning] = useState(false);
   const [showResignConfirm, setShowResignConfirm] = useState(false);
+  // Track game end info for immediate modal display
+  const [gameEndInfo, setGameEndInfo] = useState<{ isWinner: boolean; result: string } | null>(null);
 
+  // Redirect to login if not authenticated (after AuthContext completes)
   useEffect(() => {
-    if (!userId) {
+    if (!authLoading && !user) {
       router.push('/?login=true');
     }
-  }, [userId, router]);
+  }, [authLoading, user, router]);
 
   const {
     isConnected,
@@ -40,19 +47,44 @@ export default function GamePage() {
     offerDraw,
     respondDraw,
   } = useGameSocket({
-    gameId,
+    gameId: gameId || undefined, // Optional for session-based join
+    sessionId, // Optional for session-based join
     userId: userId || '',
     onGameUpdate: (state) => {
       console.log('Game updated:', state);
+
+      // If we joined via session and now have gameId, update URL
+      if (sessionId && state.id && !gameId) {
+        router.replace(`/game/${state.id}`, { scroll: false });
+      }
     },
     onError: (err) => {
       setError(err);
       setTimeout(() => setError(null), 5000);
     },
+    onPlayerResigned: (data) => {
+      console.log('Player resigned immediately, showing game over modal:', data);
+      // data.userId = who resigned, data.result = game result (WHITE_WIN or BLACK_WIN)
+      // If I resigned → I'm the loser, if opponent resigned → I'm the winner
+      const iResigned = data.userId === userId;
+      const isWinner = !iResigned;
+
+      console.log(`Resign event - I resigned: ${iResigned}, I won: ${isWinner}, Result: ${data.result}`);
+
+      // Store game end info for immediate modal display with correct emoji
+      setGameEndInfo({ isWinner, result: data.result });
+      setShowGameOver(true);
+      setIsResigning(false);
+    },
     onDrawOffered: () => {
       setShowDrawOffer(true);
     },
     onDrawAccepted: () => {
+      console.log('Draw accepted immediately, showing game over modal');
+
+      // Store game end info for immediate modal display (nobody wins in a draw)
+      setGameEndInfo({ isWinner: false, result: 'DRAW' });
+      setShowGameOver(true);
       setShowDrawOffer(false);
     },
     onDrawDeclined: () => {
@@ -236,13 +268,19 @@ export default function GamePage() {
       {/* Game Over Modal */}
       <GameOverModal
         isOpen={showGameOver}
-        result={gameState?.result}
+        result={gameEndInfo?.result ?? gameState?.result}
         reason={gameState?.status === 'COMPLETED' ? 'Game finished' : undefined}
         isWinner={
-          (gameState?.result === 'WHITE_WIN' && isWhitePlayer) ||
-          (gameState?.result === 'BLACK_WIN' && isBlackPlayer)
+          gameEndInfo
+            ? gameEndInfo.isWinner
+            : (gameState?.result === 'WHITE_WIN' && isWhitePlayer) ||
+              (gameState?.result === 'BLACK_WIN' && isBlackPlayer)
         }
-        onClose={() => setShowGameOver(false)}
+        gameId={gameState?.id || gameId}
+        onClose={() => {
+          setShowGameOver(false);
+          setGameEndInfo(null); // Clear game end info when modal closes
+        }}
       />
 
       {/* UNIFIED RESPONSIVE LAYOUT - Single component tree, no unmount/remount */}

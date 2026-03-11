@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { apiClient, setAccessToken } from './client';
 
 export interface RegisterDto {
@@ -65,9 +66,14 @@ export const authApi = {
     setAccessToken(null);
   },
 
+  // Use raw axios (no interceptor) to prevent recursive refresh loops
   refresh: async (): Promise<{ accessToken: string }> => {
-    const response = await apiClient.post('/auth/refresh');
-    setAccessToken(response.data.accessToken);
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
+      {},
+      { withCredentials: true }
+    );
+    // Don't call setAccessToken here — let the caller (AuthContext) handle it
     return response.data;
   },
 

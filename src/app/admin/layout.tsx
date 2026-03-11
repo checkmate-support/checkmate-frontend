@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { authApi, UserResponse } from '@/lib/api/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Users,
   Ticket,
@@ -28,50 +28,28 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [user, setUser] = useState<UserResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, isLoading: authLoading, isAuthenticated, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    let isMounted = true; // Prevent state updates after unmount
+    // Wait for auth to complete
+    if (authLoading) return;
 
-    const checkAdmin = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          router.push('/?login=true');
-          return;
-        }
+    // Redirect if not authenticated
+    if (!isAuthenticated || !user) {
+      router.push('/?login=true');
+      return;
+    }
 
-        const userData = await authApi.getCurrentUser();
-
-        if (!isMounted) return; // Component unmounted, don't update state
-
-        if (userData.role !== 'ADMIN') {
-          router.push('/dashboard');
-          return;
-        }
-
-        setUser(userData);
-      } catch (error) {
-        console.error('Failed to verify admin:', error);
-        router.push('/?login=true');
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    checkAdmin();
-
-    return () => {
-      isMounted = false; // Cleanup on unmount
-    };
-  }, [router]);
+    // Check if user is admin
+    if (user.role !== 'ADMIN') {
+      router.push('/dashboard');
+      return;
+    }
+  }, [authLoading, isAuthenticated, user, router]);
 
   const handleLogout = () => {
-    authApi.logout();
+    logout();
   };
 
   const navItems = [
@@ -83,7 +61,8 @@ export default function AdminLayout({
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
-  if (loading) {
+  // Show loading state while auth is loading or user is not verified
+  if (authLoading || !user || user.role !== 'ADMIN') {
     return (
       <div className="min-h-screen bg-black-primary flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -92,10 +71,6 @@ export default function AdminLayout({
         </div>
       </div>
     );
-  }
-
-  if (!user) {
-    return null;
   }
 
   return (

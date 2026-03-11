@@ -50,6 +50,21 @@ export interface BlockchainFeeResponse {
   feeInPercent: number;
 }
 
+export interface BlockchainNetworkResponse {
+  network: 'base' | 'base-sepolia';
+  chainId: number;
+  chainName: string;
+  usdcAddress: string;
+  contractAddress: string;
+  adminWallet?: string;
+  blockExplorer?: string;
+}
+
+export interface UpdateBlockchainNetworkDto {
+  network: 'base' | 'base-sepolia';
+  contractAddress?: string;
+}
+
 export const settingsApi = {
   /**
    * Get entry fee preset options (PUBLIC - no auth)
@@ -135,6 +150,31 @@ export const settingsApi = {
     const response = await apiClient.put<{ waitlistEnabled: boolean; message: string }>(
       '/admin/settings/waitlist-enabled',
       { enabled },
+    );
+    return response.data;
+  },
+
+  /**
+   * Get current blockchain network configuration (PUBLIC - no auth)
+   * Used by frontend to determine which network to connect to
+   */
+  async getBlockchainNetwork(): Promise<BlockchainNetworkResponse> {
+    const response = await apiClient.get<BlockchainNetworkResponse>(
+      '/settings/blockchain-network',
+    );
+    return response.data;
+  },
+
+  /**
+   * Update blockchain network (ADMIN only)
+   * Switches between testnet (base-sepolia) and mainnet (base)
+   */
+  async updateBlockchainNetwork(
+    data: UpdateBlockchainNetworkDto,
+  ): Promise<any> {
+    const response = await apiClient.put(
+      '/admin/settings/blockchain-network',
+      data,
     );
     return response.data;
   },

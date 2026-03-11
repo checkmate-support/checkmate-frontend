@@ -1,4 +1,5 @@
 import { useAccount, useDisconnect, useConnect } from 'wagmi';
+import { useChainId } from './use-network-config';
 
 /**
  * useWallet Hook
@@ -9,6 +10,7 @@ export function useWallet() {
   const { address, isConnected, isConnecting, isDisconnected, chain } = useAccount();
   const { disconnect } = useDisconnect();
   const { connectors, connect } = useConnect();
+  const expectedChainId = useChainId();
 
   return {
     // Wallet state
@@ -23,7 +25,7 @@ export function useWallet() {
     connect,
     connectors,
 
-    // Derived state
-    isWrongNetwork: isConnected && chain?.id !== 8453, // Base Mainnet
+    // Derived state - dynamically check based on backend network config
+    isWrongNetwork: isConnected && expectedChainId ? chain?.id !== expectedChainId : false,
   };
 }

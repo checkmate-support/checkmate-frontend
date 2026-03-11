@@ -15,6 +15,8 @@ import { getUserIdFromToken } from '@/lib/auth-utils';
 import { ChevronDown } from 'lucide-react';
 import { VsPlayerIcon, VsComputerIcon, FreeModeIcon, PaidModeIcon } from '@/components/icons';
 import { MatchmakingQueue } from '@/components/matchmaking/MatchmakingQueue';
+import { BLOCK_EXPLORERS, CHAIN_IDS } from '@/lib/web3/constants';
+import { useChainId } from '@/hooks/use-network-config';
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -42,6 +44,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
   const [showWalletWarning, setShowWalletWarning] = useState(false);
   const [showMatchmaking, setShowMatchmaking] = useState(false);
   const userId = getUserIdFromToken();
+  const currentChainId = useChainId();
+  const explorerUrl = BLOCK_EXPLORERS[(currentChainId || CHAIN_IDS.BASE_MAINNET) as keyof typeof BLOCK_EXPLORERS] || 'https://basescan.org';
 
   // Set default time control from presets
   useEffect(() => {
@@ -491,7 +495,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
                           </p>
                           {approveHash && (
                             <a
-                              href={`https://basescan.org/tx/${approveHash}`}
+                              href={`${explorerUrl}/tx/${approveHash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-blue-400 hover:underline"
@@ -517,7 +521,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
                           </p>
                           {depositHash && (
                             <a
-                              href={`https://basescan.org/tx/${depositHash}`}
+                              href={`${explorerUrl}/tx/${depositHash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-xs text-blue-400 hover:underline"

@@ -35,12 +35,13 @@ interface Player {
 }
 
 interface UseGameSocketOptions {
-  gameId: string;
+  gameId?: string; // Optional for session-based join
+  sessionId?: string; // Optional for session-based join
   userId: string;
   onGameUpdate?: (state: GameState) => void;
   onError?: (error: string) => void;
   onPlayerJoined?: (data: { userId: string; username: string }) => void;
-  onPlayerResigned?: (data: { userId: string }) => void;
+  onPlayerResigned?: (data: { gameId: string; userId: string; result: string; status: string }) => void;
   onDrawOffered?: (data: { fromUserId: string }) => void;
   onDrawAccepted?: () => void;
   onDrawDeclined?: (data: { byUserId: string }) => void;
@@ -48,6 +49,7 @@ interface UseGameSocketOptions {
 
 export function useGameSocket({
   gameId,
+  sessionId,
   userId,
   onGameUpdate,
   onError,
@@ -84,8 +86,16 @@ export function useGameSocket({
       // Authenticate
       newSocket.emit('authenticate', { userId });
 
-      // Join game room
-      newSocket.emit('joinGame', { gameId, userId });
+      // Join game room - support both direct gameId and sessionId
+      if (sessionId) {
+        console.log('Joining game via sessionId:', sessionId);
+        newSocket.emit('joinGame', { sessionId, userId });
+      } else if (gameId) {
+        console.log('Joining game via gameId:', gameId);
+        newSocket.emit('joinGame', { gameId, userId });
+      } else {
+        console.error('No gameId or sessionId provided to join');
+      }
     });
 
     newSocket.on('disconnect', () => {
@@ -118,7 +128,7 @@ export function useGameSocket({
       onPlayerJoined?.(data);
     });
 
-    newSocket.on('playerResigned', (data: { gameId: string; userId: string }) => {
+    newSocket.on('playerResigned', (data: { gameId: string; userId: string; result: string; status: string }) => {
       console.log('Player resigned:', data);
       onPlayerResigned?.(data);
     });
@@ -143,6 +153,12 @@ export function useGameSocket({
       // Game state will be updated automatically via gameState event
     });
 
+    // Listen for gameCreated event (from session-based lazy creation)
+    newSocket.on('gameCreated', (data: { sessionId: string; gameId: string }) => {
+      console.log('Game created from session:', data);
+      // Game state will be sent via gameState event after this
+    });
+
     newSocket.on('timerUpdate', (data: { gameId: string; whiteTime: number; blackTime: number }) => {
       setGameState((prev) =>
         prev
@@ -157,10 +173,12 @@ export function useGameSocket({
 
     // Cleanup
     return () => {
-      newSocket.emit('leaveGame', { gameId });
+      if (gameId) {
+        newSocket.emit('leaveGame', { gameId });
+      }
       newSocket.disconnect();
     };
-  }, [gameId, userId]);
+  }, [gameId, sessionId, userId]);
 
   // Make a move
   const makeMove = useCallback(
@@ -170,13 +188,20 @@ export function useGameSocket({
         return;
       }
 
+      // Use actual game ID from state, not the URL parameter which might be a sessionId
+      const actualGameId = gameState?.id || gameId;
+      if (!actualGameId) {
+        console.error('No game ID available to make move');
+        return;
+      }
+
       socket.emit('makeMove', {
-        gameId,
+        gameId: actualGameId,
         userId,
         move,
       });
     },
-    [socket, isConnected, gameId, userId],
+    [socket, isConnected, gameId, gameState, userId],
   );
 
   // Resign
@@ -189,9 +214,17 @@ export function useGameSocket({
       console.warn('Resign already in progress, ignoring duplicate');
       return;
     }
+
+    // Use actual game ID from state, not the URL parameter which might be a sessionId
+    const actualGameId = gameState?.id || gameId;
+    if (!actualGameId) {
+      console.error('No game ID available to resign');
+      return;
+    }
+
     resignInProgressRef.current = true;
-    socket.emit('resign', { gameId, userId });
-  }, [socket, isConnected, gameId, userId]);
+    socket.emit('resign', { gameId: actualGameId, userId });
+  }, [socket, isConnected, gameId, gameState, userId]);
 
   // Offer draw
   const offerDraw = useCallback(() => {
@@ -200,8 +233,15 @@ export function useGameSocket({
       return;
     }
 
-    socket.emit('offerDraw', { gameId, userId });
-  }, [socket, isConnected, gameId, userId]);
+    // Use actual game ID from state, not the URL parameter which might be a sessionId
+    const actualGameId = gameState?.id || gameId;
+    if (!actualGameId) {
+      console.error('No game ID available to offer draw');
+      return;
+    }
+
+    socket.emit('offerDraw', { gameId: actualGameId, userId });
+  }, [socket, isConnected, gameId, gameState, userId]);
 
   // Respond to draw
   const respondDraw = useCallback(
@@ -211,9 +251,16 @@ export function useGameSocket({
         return;
       }
 
-      socket.emit('respondDraw', { gameId, userId, accept });
+      // Use actual game ID from state, not the URL parameter which might be a sessionId
+      const actualGameId = gameState?.id || gameId;
+      if (!actualGameId) {
+        console.error('No game ID available to respond to draw');
+        return;
+      }
+
+      socket.emit('respondDraw', { gameId: actualGameId, userId, accept });
     },
-    [socket, isConnected, gameId, userId],
+    [socket, isConnected, gameId, gameState, userId],
   );
 
   return {

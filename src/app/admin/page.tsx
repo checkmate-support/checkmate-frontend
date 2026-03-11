@@ -14,6 +14,7 @@ import {
   Trophy
 } from 'lucide-react';
 import { adminApi, OverviewStats, Activity as ActivityType } from '@/lib/api/admin';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface StatCard {
   title: string;
@@ -25,6 +26,7 @@ interface StatCard {
 
 export default function AdminOverviewPage() {
   const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const [stats, setStats] = useState<StatCard[]>([
     {
       title: 'Total Users',
@@ -65,6 +67,25 @@ export default function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Wait for auth to complete before fetching stats
+    if (authLoading) {
+      return;
+    }
+
+    // Redirect if not authenticated or user not loaded
+    if (!isAuthenticated || !user) {
+      router.push('/?login=true');
+      return;
+    }
+
+    // Additional safety check: ensure user object is fully populated and is admin
+    // This prevents API calls with incomplete auth state
+    if (user.role !== 'ADMIN') {
+      console.warn('Admin page accessed by non-admin user, redirecting...');
+      router.push('/dashboard');
+      return;
+    }
+
     let isMounted = true; // Prevent state updates after unmount
 
     const fetchStats = async () => {
@@ -132,7 +153,7 @@ export default function AdminOverviewPage() {
     return () => {
       isMounted = false; // Cleanup on unmount
     };
-  }, []);
+  }, [authLoading, isAuthenticated, user, router]);
 
   const formatTimeAgo = (date: Date): string => {
     const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000);
@@ -144,6 +165,18 @@ export default function AdminOverviewPage() {
     const days = Math.floor(hours / 24);
     return `${days} day${days > 1 ? 's' : ''} ago`;
   };
+
+  // Show loading state while auth is loading
+  if (authLoading || loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-accent mx-auto mb-4"></div>
+          <p className="text-white-60">Loading admin dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

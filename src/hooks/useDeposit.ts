@@ -6,6 +6,7 @@ import { walletApi } from '@/lib/api/wallet';
 import { useBalance } from '@/hooks/useBalance';
 import { ESCROW_CONTRACT, USDC_CONTRACT } from '@/lib/web3/contracts';
 import { USDC_DECIMALS } from '@/lib/web3/constants';
+import { useContractAddress, useUsdcAddress } from '@/hooks/use-network-config';
 
 /**
  * useDeposit Hook
@@ -17,6 +18,11 @@ import { USDC_DECIMALS } from '@/lib/web3/constants';
 export function useDeposit() {
   const { address } = useAccount();
   const { refetchEscrow, refetchUSDC, wallet } = useBalance();
+  // Dynamic contract addresses from backend network config
+  const dynamicEscrowAddress = useContractAddress();
+  const dynamicUsdcAddress = useUsdcAddress();
+  const escrowAddress = (dynamicEscrowAddress || ESCROW_CONTRACT.address) as `0x${string}`;
+  const usdcAddress = (dynamicUsdcAddress || USDC_CONTRACT.address) as `0x${string}`;
   const [depositStep, setDepositStep] = useState<'idle' | 'approving' | 'depositing' | 'recording'>('idle');
   const [depositAmount, setDepositAmount] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -67,7 +73,7 @@ export function useDeposit() {
         const amountInUnits = parseUnits(depositAmount, USDC_DECIMALS);
 
         depositWrite({
-          address: ESCROW_CONTRACT.address,
+          address: escrowAddress,
           abi: ESCROW_CONTRACT.abi,
           functionName: 'depositUSDC',
           args: [amountInUnits],
@@ -166,10 +172,10 @@ export function useDeposit() {
         // Step 1: Approve USDC (subsequent steps handled by useEffects)
         setDepositStep('approving');
         approveWrite({
-          address: USDC_CONTRACT.address,
+          address: usdcAddress,
           abi: USDC_CONTRACT.abi,
           functionName: 'approve',
-          args: [ESCROW_CONTRACT.address, amountInUnits],
+          args: [escrowAddress, amountInUnits],
           gas: BigInt(100000), // Explicit gas limit to bypass RPC estimation failures
         });
       } catch (error) {

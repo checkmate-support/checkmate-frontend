@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount, useSignMessage, useDisconnect } from 'wagmi';
 import { walletApi } from '@/lib/api/wallet';
+import { useAuth } from '@/contexts/AuthContext';
+import { getAccessToken } from '@/lib/api/client';
 
 /**
  * useWalletSync
@@ -17,6 +19,7 @@ export function useWalletSync() {
   const { address, isConnected } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { disconnect } = useDisconnect();
+  const { user, isLoading: authLoading } = useAuth();
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSynced, setIsSynced] = useState(false);
@@ -41,8 +44,8 @@ export function useWalletSync() {
 
     const syncWallet = async () => {
       // Skip backend sync if user is not authenticated - wallet stays connected
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      if (!token) return;
+      const token = getAccessToken();
+      if (!token || !user) return;
 
       setIsSyncing(true);
       setSyncError(null);
@@ -91,7 +94,7 @@ export function useWalletSync() {
 
     syncWallet();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isConnected, address, signMessageAsync]);
+  }, [isConnected, address, signMessageAsync, user, authLoading]);
 
   return { isSyncing, isSynced, syncError };
 }

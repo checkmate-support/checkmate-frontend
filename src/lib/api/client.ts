@@ -34,6 +34,7 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 });
 
 let isRefreshing = false;
+let refreshPromise: Promise<string> | null = null;
 let failedQueue: Array<{
   resolve: (value?: unknown) => void;
   reject: (reason?: unknown) => void;
@@ -51,6 +52,25 @@ const processQueue = (error: Error | null, token: string | null = null) => {
   failedQueue = [];
 };
 
+// Use globalThis to prevent HMR reset issues
+declare global {
+  var __AUTH_INITIALIZING__: boolean | undefined;
+}
+
+// Functions to control auth initialization state
+export const setAuthInitializing = (value: boolean) => {
+  if (typeof globalThis !== 'undefined') {
+    globalThis.__AUTH_INITIALIZING__ = value;
+  }
+};
+
+export const isAuthInitializing = () => {
+  if (typeof globalThis !== 'undefined') {
+    return globalThis.__AUTH_INITIALIZING__ === true;
+  }
+  return false;
+};
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -63,20 +83,40 @@ apiClient.interceptors.response.use(
       url.endsWith('/auth/login') ||
       url.endsWith('/auth/register') ||
       url.endsWith('/auth/refresh');
-    const isWalletSyncEndpoint =
-      url.includes('/wallet/connected') || url.includes('/wallet/connect');
 
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
-      !isAuthEndpoint &&
-      !isWalletSyncEndpoint
+      !isAuthEndpoint
     ) {
-      if (isRefreshing) {
+      // If auth is initializing (AuthContext is doing initial refresh),
+      // WAIT for it to complete, then retry with the new token
+      if (isAuthInitializing() && typeof globalThis !== 'undefined' && globalThis.__AUTH_INIT_STATE__?.promise) {
+        console.log('[API Client] Auth initializing, waiting for init to complete before retrying...');
+        try {
+          await globalThis.__AUTH_INIT_STATE__.promise;
+          // Auth init completed — retry with the new token
+          const newToken = getAccessToken();
+          if (newToken && originalRequest.headers) {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          }
+          return apiClient(originalRequest);
+        } catch {
+          return Promise.reject(error);
+        }
+      }
+
+      originalRequest._retry = true;
+
+      // If already refreshing, queue this request to wait for the existing refresh
+      if (isRefreshing && refreshPromise) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
-          .then(() => {
+          .then((token) => {
+            if (originalRequest.headers && token) {
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+            }
             return apiClient(originalRequest);
           })
           .catch((err) => {
@@ -84,49 +124,54 @@ apiClient.interceptors.response.use(
           });
       }
 
-      originalRequest._retry = true;
+      // Start new refresh - only one refresh at a time
       isRefreshing = true;
+      refreshPromise = (async () => {
+        try {
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
+            {},
+            { withCredentials: true }
+          );
+
+          const newAccessToken = response.data.accessToken;
+          setAccessToken(newAccessToken);
+          processQueue(null, newAccessToken);
+
+          return newAccessToken;
+        } catch (refreshError) {
+          processQueue(refreshError as Error, null);
+
+          if (typeof window !== 'undefined') {
+            setAccessToken(null);
+            // Only redirect if this is a genuine auth failure (not during app initialization)
+            const currentPath = window.location.pathname;
+            if (!currentPath.startsWith('/?')) {
+              window.location.href = '/?login=true';
+            }
+          }
+
+          throw refreshError;
+        } finally {
+          isRefreshing = false;
+          refreshPromise = null;
+        }
+      })();
 
       try {
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
-          {},
-          { withCredentials: true }
-        );
-
-        const newAccessToken = response.data.accessToken;
-        setAccessToken(newAccessToken);
-
-        processQueue(null, newAccessToken);
-
+        const newAccessToken = await refreshPromise;
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         }
-
         return apiClient(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError as Error, null);
-
-        if (typeof window !== 'undefined') {
-          setAccessToken(null);
-          window.location.href = '/?login=true';
-        }
-
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
+      } catch (err) {
+        return Promise.reject(err);
       }
     }
 
     return Promise.reject(error);
   }
 );
-
-declare global {
-  interface Window {
-    __ACCESS_TOKEN__?: string;
-  }
-}
 
 export { apiClient };
 export default apiClient;

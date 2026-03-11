@@ -1,3 +1,5 @@
+import { getAccessToken } from './api/client';
+
 /**
  * Decode JWT token to get user ID
  * Simple JWT decode without verification (verification happens on backend)
@@ -7,7 +9,7 @@ export function getUserIdFromToken(): string | null {
     return null;
   }
 
-  const token = localStorage.getItem('token');
+  const token = getAccessToken();
   if (!token) {
     return null;
   }

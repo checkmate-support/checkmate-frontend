@@ -2,9 +2,14 @@ import escrowAbi from './escrow-abi.json';
 
 /**
  * CheckmateArenaEscrow Contract
- * Deployed on Base Mainnet
- * Network: Base (Chain ID: 8453)
- * Address is read from NEXT_PUBLIC_CONTRACT_ADDRESS environment variable
+ *
+ * IMPORTANT: These are fallback addresses only. In production, contract addresses
+ * should be fetched dynamically from the backend using useNetworkConfig() hook
+ * to support network switching between mainnet and testnet.
+ *
+ * Usage:
+ * const { data: networkConfig } = useNetworkConfig();
+ * const contractAddress = networkConfig?.contractAddress;
  */
 export const ESCROW_CONTRACT = {
   address: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x0088B015f6eBE496DaF72Cc886E58d99DB1549A3') as `0x${string}`,
@@ -13,7 +18,9 @@ export const ESCROW_CONTRACT = {
 
 /**
  * USDC Token Contract
- * Base Mainnet USDC (Official Circle USDC)
+ *
+ * IMPORTANT: This address is for Base Mainnet only. For dynamic network support,
+ * use useUsdcAddress() hook to get the correct USDC address for the active network.
  */
 export const USDC_CONTRACT = {
   address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as `0x${string}`,

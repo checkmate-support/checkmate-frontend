@@ -6,6 +6,7 @@ import { walletApi } from '@/lib/api/wallet';
 import { ESCROW_CONTRACT } from '@/lib/web3/contracts';
 import { USDC_DECIMALS } from '@/lib/web3/constants';
 import type { TokenType } from '@/types/wallet';
+import { useContractAddress } from '@/hooks/use-network-config';
 
 /**
  * useWithdraw Hook
@@ -16,6 +17,8 @@ import type { TokenType } from '@/types/wallet';
  */
 export function useWithdraw() {
   const { address } = useAccount();
+  const dynamicEscrowAddress = useContractAddress();
+  const escrowAddress = (dynamicEscrowAddress || ESCROW_CONTRACT.address) as `0x${string}`;
   const [withdrawStep, setWithdrawStep] = useState<'idle' | 'withdrawing' | 'recording'>('idle');
   const [withdrawAmount, setWithdrawAmount] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
@@ -80,7 +83,7 @@ export function useWithdraw() {
       setWithdrawStep('withdrawing');
 
       withdrawWrite({
-        address: ESCROW_CONTRACT.address,
+        address: escrowAddress,
         abi: ESCROW_CONTRACT.abi,
         functionName: 'withdrawUSDC',
         args: [amountInUnits],

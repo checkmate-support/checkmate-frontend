@@ -19,7 +19,8 @@ export interface JoinQueueResponse {
 }
 
 export interface MatchFoundEvent {
-  gameId: string;
+  sessionId?: string; // New session-based flow
+  gameId?: string; // Legacy direct game flow
   opponent: {
     id: string;
     username: string;

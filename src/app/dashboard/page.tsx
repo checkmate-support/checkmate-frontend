@@ -17,6 +17,7 @@ import { StatsOverviewCard } from '@/components/dashboard/StatsOverviewCard';
 import { GameHistoryCard } from '@/components/dashboard/GameHistoryCard';
 import { LeaderboardCard } from '@/components/dashboard/LeaderboardCard';
 import { Swords, Trophy, ChessKing } from '@/components/icons';
+import { gameApi } from '@/lib/api/game';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +58,7 @@ function DashboardPageContent() {
     entryFee: number;
     timeControl: string;
   } | null>(null);
-  const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5);
+  const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5, !!user);
   const { data: leaderboardData, isLoading: leaderboardLoading } = useLeaderboard();
   const { shouldReopen, matchmakingParams, isLoading: matchmakingLoading } = useMatchmakingPersistence();
 
@@ -88,6 +89,44 @@ function DashboardPageContent() {
   useEffect(() => {
     if (!authLoading && !user) {
       router.push('/');
+    }
+  }, [authLoading, user, router]);
+
+  // Check for active game and redirect if found
+  useEffect(() => {
+    if (!authLoading && user) {
+      const checkActiveGame = async () => {
+        try {
+          const activeGames = await gameApi.getUserActiveGames();
+          if (activeGames && activeGames.length > 0) {
+            const activeGame = activeGames[0];
+
+            // Check if this game was recently completed (within last 10 seconds)
+            // This prevents redirect loop when user just finished a game
+            const recentlyCompletedGameId = localStorage.getItem('recentlyCompletedGame');
+            const recentlyCompletedTime = localStorage.getItem('recentlyCompletedTime');
+
+            if (recentlyCompletedGameId === activeGame.id && recentlyCompletedTime) {
+              const timeSince = Date.now() - parseInt(recentlyCompletedTime);
+              if (timeSince < 10000) {
+                // 10 seconds cooldown
+                console.log(`[Dashboard] Skipping redirect to recently completed game ${activeGame.id}`);
+                return;
+              } else {
+                // Clean up expired entries
+                localStorage.removeItem('recentlyCompletedGame');
+                localStorage.removeItem('recentlyCompletedTime');
+              }
+            }
+
+            console.log('[Dashboard] Active game found, redirecting to:', activeGame.id);
+            router.push(`/game/${activeGame.id}`);
+          }
+        } catch (error) {
+          console.error('[Dashboard] Failed to check active games:', error);
+        }
+      };
+      checkActiveGame();
     }
   }, [authLoading, user, router]);
 

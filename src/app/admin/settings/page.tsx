@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/lib/api/settings';
 import { adminApi } from '@/lib/api/admin';
 import { motion } from 'framer-motion';
-import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download, Clock, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Settings, Save, RefreshCw, DollarSign, Link as LinkIcon, Wallet, Users, Download, Clock, ToggleLeft, ToggleRight, Network } from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -64,6 +64,35 @@ export default function AdminSettingsPage() {
       setBlockchainFeePercent(blockchainFeeData.feeInPercent);
     }
   }, [blockchainFeeData]);
+
+  // Blockchain network state
+  const [blockchainNetwork, setBlockchainNetwork] = useState<'base' | 'base-sepolia'>('base-sepolia');
+
+  // Fetch current blockchain network
+  const { data: networkData } = useQuery({
+    queryKey: ['blockchainNetwork'],
+    queryFn: () => settingsApi.getBlockchainNetwork(),
+  });
+
+  // Sync network state with fetched data
+  useEffect(() => {
+    if (networkData?.network) {
+      setBlockchainNetwork(networkData.network);
+    }
+  }, [networkData]);
+
+  // Mutation for updating blockchain network
+  const networkMutation = useMutation({
+    mutationFn: (network: 'base' | 'base-sepolia') =>
+      settingsApi.updateBlockchainNetwork({ network }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blockchainNetwork'] });
+      queryClient.invalidateQueries({ queryKey: ['networkConfig'] });
+      queryClient.invalidateQueries({ queryKey: ['platformSettings'] });
+      // Invalidate wallet-related queries so balances re-fetch from new chain
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+    },
+  });
 
   // Waitlist enabled state
   const [waitlistEnabled, setWaitlistEnabled] = useState<boolean>(true);
@@ -220,6 +249,11 @@ export default function AdminSettingsPage() {
     const newState = !waitlistEnabled;
     setWaitlistEnabled(newState);
     waitlistMutation.mutate(newState);
+  };
+
+  const handleSwitchNetwork = (network: 'base' | 'base-sepolia') => {
+    setBlockchainNetwork(network);
+    networkMutation.mutate(network);
   };
 
   if (isLoading) {
@@ -556,7 +590,7 @@ export default function AdminSettingsPage() {
               Gas Cost: {blockchainFeeMutation.data.gasCost} ETH
             </p>
             <a
-              href={`https://basescan.org/tx/${blockchainFeeMutation.data.txHash}`}
+              href={`${networkData?.blockExplorer || 'https://basescan.org'}/tx/${blockchainFeeMutation.data.txHash}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-gold-accent hover:underline flex items-center gap-1 mt-2"
@@ -580,6 +614,153 @@ export default function AdminSettingsPage() {
             )}
           </motion.div>
         )}
+      </motion.div>
+
+      {/* Blockchain Network Configuration Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.075 }}
+        className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 md:p-6 mb-6"
+      >
+        <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+          <Network className="w-5 h-5 md:w-6 md:h-6 text-gold-accent" />
+          <h2 className="text-lg md:text-xl font-bold text-white">Blockchain Network Configuration</h2>
+        </div>
+
+        <p className="text-gray-400 text-xs md:text-sm mb-4 md:mb-6">
+          Switch between Base Mainnet and Base Sepolia (testnet) for testing purposes.
+          This changes the blockchain network used for all wallet operations and smart contract interactions.
+        </p>
+
+        {/* Current Network Status */}
+        <div className="mb-6 p-4 bg-zinc-800 rounded-lg border border-zinc-700">
+          <p className="text-sm text-gray-400 mb-3">Current Configuration:</p>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-400">Network:</span>
+              <span className="text-lg font-semibold text-white">
+                {blockchainNetwork === 'base' ? 'Base Mainnet' : 'Base Sepolia (Testnet)'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-400">Chain ID:</span>
+              <span className="text-sm font-mono text-gold-accent">
+                {networkData?.chainId || 'Loading...'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-400">Contract Address:</span>
+              <span className="text-sm font-mono text-gold-accent break-all">
+                {networkData?.contractAddress ? (
+                  <>
+                    {networkData.contractAddress.slice(0, 6)}...{networkData.contractAddress.slice(-4)}
+                  </>
+                ) : (
+                  'Loading...'
+                )}
+              </span>
+            </div>
+            {networkData?.blockExplorer && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-400">Block Explorer:</span>
+                <a
+                  href={`${networkData.blockExplorer}/address/${networkData.contractAddress}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-400 hover:underline flex items-center gap-1"
+                >
+                  View
+                  <LinkIcon className="w-3 h-3" />
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Network Switch Buttons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <button
+            onClick={() => handleSwitchNetwork('base')}
+            disabled={networkMutation.isPending || blockchainNetwork === 'base'}
+            className={`p-4 rounded-lg border-2 transition-all ${
+              blockchainNetwork === 'base'
+                ? 'border-gold-accent bg-gold-accent/10'
+                : 'border-zinc-700 bg-zinc-800 hover:border-zinc-600'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-bold text-white">Base Mainnet</h3>
+              {blockchainNetwork === 'base' && (
+                <span className="px-2 py-1 bg-gold-accent text-black text-xs font-semibold rounded">
+                  ACTIVE
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-gray-400 mb-2">Production network for live operations</p>
+            <p className="text-xs text-gray-500">Chain ID: 8453</p>
+          </button>
+
+          <button
+            onClick={() => handleSwitchNetwork('base-sepolia')}
+            disabled={networkMutation.isPending || blockchainNetwork === 'base-sepolia'}
+            className={`p-4 rounded-lg border-2 transition-all ${
+              blockchainNetwork === 'base-sepolia'
+                ? 'border-gold-accent bg-gold-accent/10'
+                : 'border-zinc-700 bg-zinc-800 hover:border-zinc-600'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-bold text-white">Base Sepolia</h3>
+              {blockchainNetwork === 'base-sepolia' && (
+                <span className="px-2 py-1 bg-gold-accent text-black text-xs font-semibold rounded">
+                  ACTIVE
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-gray-400 mb-2">Testnet for development and testing</p>
+            <p className="text-xs text-gray-500">Chain ID: 84532</p>
+          </button>
+        </div>
+
+        {/* Success Message */}
+        {networkMutation.isSuccess && networkMutation.data && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-4 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm"
+          >
+            <p className="font-semibold mb-2">{networkMutation.data.message}</p>
+            <div className="text-xs text-gray-400 space-y-1">
+              <p>Network: {networkMutation.data.network}</p>
+              <p>Chain ID: {networkMutation.data.networkInfo?.chainId}</p>
+              <p>Contract: {networkMutation.data.contractAddress}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Error Message */}
+        {networkMutation.isError && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm"
+          >
+            Failed to switch blockchain network. Please try again.
+            {networkMutation.error instanceof Error && (
+              <p className="text-xs mt-1">{networkMutation.error.message}</p>
+            )}
+          </motion.div>
+        )}
+
+        {/* Warning Message */}
+        <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+          <p className="text-yellow-400 text-sm font-semibold mb-1">Important:</p>
+          <p className="text-yellow-300 text-xs">
+            Switching networks will immediately affect all wallet connections and blockchain operations.
+            Make sure all users are aware before switching to mainnet.
+          </p>
+        </div>
       </motion.div>
 
       {/* 3. Waitlist Toggle Card */}
@@ -727,7 +908,7 @@ export default function AdminSettingsPage() {
               Successfully withdrawn {withdrawFeesMutation.data.data.amount} USDC
             </p>
             <a
-              href={`https://basescan.org/tx/${withdrawFeesMutation.data.data.txHash}`}
+              href={`${networkData?.blockExplorer || 'https://basescan.org'}/tx/${withdrawFeesMutation.data.data.txHash}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-blue-400 hover:underline flex items-center gap-1"

@@ -8,11 +8,21 @@ interface GameOverModalProps {
   result: string | undefined;
   reason?: string;
   isWinner: boolean;
+  gameId?: string;
   onClose: () => void;
 }
 
-export function GameOverModal({ isOpen, result, reason, isWinner, onClose }: GameOverModalProps) {
+export function GameOverModal({ isOpen, result, reason, isWinner, gameId, onClose }: GameOverModalProps) {
   const router = useRouter();
+
+  const handleBackToDashboard = () => {
+    // Mark this game as recently completed to prevent redirect loop
+    if (gameId) {
+      localStorage.setItem('recentlyCompletedGame', gameId);
+      localStorage.setItem('recentlyCompletedTime', Date.now().toString());
+    }
+    router.push('/dashboard');
+  };
 
   const getResultText = () => {
     if (!result) return 'Game Over';
@@ -72,7 +82,7 @@ export function GameOverModal({ isOpen, result, reason, isWinner, onClose }: Gam
               {/* Buttons */}
               <div className="space-y-3">
                 <button
-                  onClick={() => router.push('/dashboard')}
+                  onClick={handleBackToDashboard}
                   className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white rounded-lg font-semibold transition-all"
                 >
                   Back to Dashboard
@@ -80,6 +90,11 @@ export function GameOverModal({ isOpen, result, reason, isWinner, onClose }: Gam
                 <button
                   onClick={() => {
                     onClose();
+                    // Also mark as recently completed before Play Again
+                    if (gameId) {
+                      localStorage.setItem('recentlyCompletedGame', gameId);
+                      localStorage.setItem('recentlyCompletedTime', Date.now().toString());
+                    }
                     router.push('/dashboard?createGame=true');
                   }}
                   className="w-full px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-semibold transition-colors"

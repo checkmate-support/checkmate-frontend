@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { matchmakingApi, MatchFoundEvent, MatchmakingTimeoutEvent } from '@/lib/api/matchmaking';
+import { getAccessToken } from '@/lib/api/client';
 import { Loader2, X } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 
@@ -22,6 +23,8 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isInQueue, setIsInQueue] = useState(false);
   const hasJoinedQueue = useRef(false);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const matchFoundRef = useRef(false); // Synchronous flag to prevent in-flight polling from showing error
 
   // Refs for unstable dependencies to keep effects stable
   const onCancelRef = useRef(onCancel);
@@ -38,7 +41,7 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
   // Initialize WebSocket connection
   useEffect(() => {
     const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3001';
-    const token = localStorage.getItem('token');
+    const token = getAccessToken();
 
     // Create socket with autoConnect: false to register listeners first
     const newSocket = io(`${wsUrl}/game`, {
@@ -64,14 +67,34 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
 
     newSocket.on('matchFound', (data: MatchFoundEvent) => {
       console.log('Match found!', data);
+
+      // CRITICAL FIX: Set synchronous flag immediately to prevent in-flight polling from showing error
+      matchFoundRef.current = true;
+
       setIsSearching(false);
+      setIsInQueue(false); // Stop polling immediately
+
+      // Clear polling interval to prevent future polls
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+        console.log('Stopped queue polling - match found');
+      }
 
       // Clear matchmaking state from localStorage
       localStorage.removeItem('matchmaking');
 
-      // Navigate to the game
+      // Navigate to the game - support both sessionId (new) and gameId (legacy)
       setTimeout(() => {
-        routerRef.current.push(`/game/${data.gameId}`);
+        if (data.sessionId) {
+          // Session-based flow: pass sessionId in both URL param and query for clarity
+          routerRef.current.push(`/game/${data.sessionId}?session=${data.sessionId}`);
+        } else if (data.gameId) {
+          // Legacy direct game flow
+          routerRef.current.push(`/game/${data.gameId}`);
+        } else {
+          console.error('No sessionId or gameId in matchFound event');
+        }
       }, 500);
     });
 
@@ -102,45 +125,71 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
 
   // Join matchmaking queue after WebSocket authentication
   useEffect(() => {
-    if (isAuthenticated && !hasJoinedQueue.current) {
-      hasJoinedQueue.current = true;
+    if (!isAuthenticated || hasJoinedQueue.current) return;
 
-      console.log('Joining matchmaking queue with:', { entryFee, timeControl });
+    hasJoinedQueue.current = true;
 
-      matchmakingApi.joinQueue({
-        entryFee,
-        timeControl,
+    console.log('Joining matchmaking queue with:', { entryFee, timeControl });
+
+    matchmakingApi.joinQueue({
+      entryFee,
+      timeControl,
+    })
+      .then(response => {
+        setIsInQueue(true);
+        if (response.alreadyInQueue) {
+          console.log('Already in matchmaking queue, continuing search');
+        } else {
+          console.log('Successfully joined matchmaking queue');
+        }
+
+        // Save matchmaking state to localStorage for persistence across page reloads
+        localStorage.setItem('matchmaking', JSON.stringify({
+          isSearching: true,
+          entryFee,
+          timeControl,
+          joinedAt: Date.now(),
+        }));
       })
-        .then(response => {
-          setIsInQueue(true);
-          if (response.alreadyInQueue) {
-            console.log('Already in matchmaking queue, continuing search');
-          } else {
-            console.log('Successfully joined matchmaking queue');
-          }
+      .catch(error => {
+        console.error('Failed to join matchmaking queue:', error);
+        hasJoinedQueue.current = false; // Reset flag on error
+        onCancelRef.current();
+      });
 
-          // Save matchmaking state to localStorage for persistence across page reloads
-          localStorage.setItem('matchmaking', JSON.stringify({
-            isSearching: true,
-            entryFee,
-            timeControl,
-            joinedAt: Date.now(),
-          }));
-        })
-        .catch(error => {
-          console.error('Failed to join matchmaking queue:', error);
-          onCancelRef.current();
-        });
-    }
-  }, [isAuthenticated, entryFee, timeControl]);
+    // Cleanup: reset flag when component unmounts
+    return () => {
+      hasJoinedQueue.current = false;
+    };
+  }, [isAuthenticated]); // Removed entryFee and timeControl to prevent duplicate joins
 
   // Poll queue status every 2 seconds and validate user is still in queue
   useEffect(() => {
-    if (!isInQueue) return;
+    if (!isInQueue) {
+      // Clear interval if user is no longer in queue
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+      }
+      return;
+    }
 
     const pollStatus = async () => {
+      // CRITICAL FIX: Skip polling if match already found (prevents in-flight request from showing error)
+      if (matchFoundRef.current) {
+        console.log('Skipping poll - match already found');
+        return;
+      }
+
       try {
         const status = await matchmakingApi.getStatus();
+
+        // CRITICAL FIX: Check AGAIN after HTTP response (prevents in-flight request from showing error)
+        // If match was found while HTTP request was in-flight, don't show error
+        if (matchFoundRef.current) {
+          console.log('Skipping error - match already found (post-request check)');
+          return;
+        }
 
         // If user was removed from queue without notification, close modal
         if (!status.inQueue && isSearching) {
@@ -164,9 +213,14 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     };
 
     pollStatus();
-    const interval = setInterval(pollStatus, 2000);
+    pollingIntervalRef.current = setInterval(pollStatus, 2000);
 
-    return () => clearInterval(interval);
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+      }
+    };
   }, [isSearching, isInQueue]);
 
   const handleCancel = async () => {

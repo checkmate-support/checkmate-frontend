@@ -1,14 +1,16 @@
-import { base } from 'wagmi/chains';
+import { base, baseSepolia } from 'wagmi/chains';
 
 /**
- * Supported Blockchain Networks
+ * Get supported chains dynamically based on backend configuration
+ * For now, we support both mainnet and testnet
  */
-export const SUPPORTED_CHAINS = [base] as const;
+export const SUPPORTED_CHAINS = [base, baseSepolia] as const;
 
 /**
  * Default Chain for the Application
+ * This will be dynamically determined by backend configuration
  */
-export const DEFAULT_CHAIN = base;
+export const DEFAULT_CHAIN = baseSepolia; // Default to testnet for safety
 
 /**
  * Chain IDs
@@ -38,7 +40,7 @@ export const CONTRACT_ADDRESSES = {
     ESCROW: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x941f66D8B47d7A6B2ccfC64671fF55E0cD0Bc6C7') as `0x${string}`,
   },
   [CHAIN_IDS.BASE_MAINNET]: {
-    ESCROW: '' as `0x${string}`, // Will be deployed later
+    ESCROW: (process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x0088B015f6eBE496DaF72Cc886E58d99DB1549A3') as `0x${string}`,
   },
 };
 

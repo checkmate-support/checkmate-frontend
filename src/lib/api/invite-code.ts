@@ -1,15 +1,4 @@
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
-};
+import { apiClient } from './client';
 
 export interface InviteCode {
   id: string;
@@ -49,11 +38,7 @@ export const inviteCodeApi = {
    * Create a new invite code (Admin only)
    */
   createInviteCode: async (data: CreateInviteCodeDto) => {
-    const response = await axios.post(
-      `${API_URL}/invite-codes`,
-      data,
-      getAuthHeaders()
-    );
+    const response = await apiClient.post('/invite-codes', data);
     return response.data as InviteCode;
   },
 
@@ -61,10 +46,7 @@ export const inviteCodeApi = {
    * Get all invite codes created by current admin
    */
   getAllInviteCodes: async () => {
-    const response = await axios.get(
-      `${API_URL}/invite-codes`,
-      getAuthHeaders()
-    );
+    const response = await apiClient.get('/invite-codes');
     return response.data as InviteCode[];
   },
 
@@ -72,10 +54,7 @@ export const inviteCodeApi = {
    * Get invite code statistics
    */
   getStats: async () => {
-    const response = await axios.get(
-      `${API_URL}/invite-codes/stats`,
-      getAuthHeaders()
-    );
+    const response = await apiClient.get('/invite-codes/stats');
     return response.data as InviteCodeStats;
   },
 
@@ -83,11 +62,7 @@ export const inviteCodeApi = {
    * Deactivate an invite code
    */
   deactivateInviteCode: async (code: string) => {
-    const response = await axios.patch(
-      `${API_URL}/invite-codes/${code}/deactivate`,
-      {},
-      getAuthHeaders()
-    );
+    const response = await apiClient.patch(`/invite-codes/${code}/deactivate`);
     return response.data as InviteCode;
   },
 
@@ -95,11 +70,8 @@ export const inviteCodeApi = {
    * Reactivate an invite code
    */
   reactivateInviteCode: async (code: string) => {
-    const response = await axios.patch(
-      `${API_URL}/invite-codes/${code}/reactivate`,
-      {},
-      getAuthHeaders()
-    );
+    const response = await apiClient.patch(`/invite-codes/${code}/reactivate`);
     return response.data as InviteCode;
   },
 };
+
