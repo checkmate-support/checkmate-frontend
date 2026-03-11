@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { authApi } from '@/lib/api/auth';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { ChessKing } from '@/components/icons';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SignupFormProps {
   onSuccess?: () => void;
@@ -16,6 +16,7 @@ interface SignupFormProps {
 
 export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {}) {
   const router = useRouter();
+  const { register } = useAuth();
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -28,14 +29,13 @@ export function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps = {})
   const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
 
   const mutation = useMutation({
-    mutationFn: () => authApi.register({
+    mutationFn: () => register({
       email,
       username,
       password,
       inviteCode: inviteCode.trim() || undefined,
     }),
-    onSuccess: (data) => {
-      localStorage.setItem('token', data.accessToken);
+    onSuccess: () => {
       router.push('/dashboard');
       onSuccess?.();
     },

@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { authApi } from '@/lib/api/auth';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { ChessKing } from '@/components/icons';
 import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -16,14 +16,14 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProps = {}) {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: () => authApi.login({ email, password }),
-    onSuccess: (data) => {
-      localStorage.setItem('token', data.accessToken);
+    mutationFn: () => login(email, password),
+    onSuccess: () => {
       router.push('/dashboard');
       onSuccess?.();
     },
