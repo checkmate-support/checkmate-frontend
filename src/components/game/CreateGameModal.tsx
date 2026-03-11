@@ -197,15 +197,22 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50"
           />
 
-          {/* Modal */}
+          {/* Modal Container - Scrollable wrapper */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50"
+            className="fixed inset-0 z-50 overflow-y-auto"
+            onClick={(e) => e.target === e.currentTarget && onClose()}
           >
-            <div className="bg-zinc-900 border-2 border-gold-accent rounded-2xl p-6 shadow-2xl">
-              <h2 className="text-2xl font-bold text-white mb-6">Create New Game</h2>
+            {/* Flexbox centering wrapper */}
+            <div className="min-h-screen px-4 py-8 flex items-center justify-center">
+              {/* Modal Content */}
+              <div
+                className="bg-zinc-900 border-2 border-gold-accent rounded-2xl p-6 shadow-2xl w-full max-w-md my-8"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h2 className="text-2xl font-bold text-white mb-6">Create New Game</h2>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Game Type */}
@@ -567,6 +574,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
                   </p>
                 )}
               </form>
+              </div>
             </div>
           </motion.div>
         </React.Fragment>
