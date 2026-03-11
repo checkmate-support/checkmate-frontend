@@ -12,16 +12,16 @@ import { USDC_DECIMALS } from '@/lib/web3/constants';
 export function useBalance() {
   const { address, isConnected, chain } = useAccount();
 
-  // Chain validation - Base Sepolia Chain ID: 84532
-  const isCorrectChain = chain?.id === 84532;
+  // Chain validation - Base Mainnet Chain ID: 8453
+  const isCorrectChain = chain?.id === 8453;
 
   // Log chain status for debugging
   if (isConnected && !isCorrectChain) {
     console.warn('⚠️ Wrong network detected!', {
       currentChain: chain?.name,
       currentChainId: chain?.id,
-      expectedChain: 'Base Sepolia',
-      expectedChainId: 84532,
+      expectedChain: 'Base',
+      expectedChainId: 8453,
     });
   }
 
