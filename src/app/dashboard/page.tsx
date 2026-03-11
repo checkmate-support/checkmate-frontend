@@ -8,6 +8,7 @@ import { authApi, UserResponse } from '@/lib/api/auth';
 import { useBalance } from '@/hooks/useBalance';
 import { useGameHistory } from '@/hooks/useGameHistory';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
+import { useMatchmakingPersistence } from '@/hooks/useMatchmakingPersistence';
 import { transformGameHistory } from '@/lib/utils/gameTransform';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CreateGameModal } from '@/components/game/CreateGameModal';
@@ -53,8 +54,13 @@ function DashboardPageContent() {
   const [loading, setLoading] = useState(true);
   const [showCreateGame, setShowCreateGame] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [matchmakingAutoOpen, setMatchmakingAutoOpen] = useState<{
+    entryFee: number;
+    timeControl: string;
+  } | null>(null);
   const { data: historyData, isLoading: historyLoading } = useGameHistory(1, 5);
   const { data: leaderboardData, isLoading: leaderboardLoading } = useLeaderboard();
+  const { shouldReopen, matchmakingParams, isLoading: matchmakingLoading } = useMatchmakingPersistence();
 
   // Auto-open create game modal when redirected from Play Again
   useEffect(() => {
@@ -63,6 +69,15 @@ function DashboardPageContent() {
       router.replace('/dashboard', { scroll: false });
     }
   }, [searchParams, router]);
+
+  // Auto-open matchmaking modal if user was in queue before page reload
+  useEffect(() => {
+    if (!matchmakingLoading && shouldReopen && matchmakingParams) {
+      console.log('Reopening matchmaking modal with params:', matchmakingParams);
+      setMatchmakingAutoOpen(matchmakingParams);
+      setShowCreateGame(true);
+    }
+  }, [matchmakingLoading, shouldReopen, matchmakingParams]);
 
   const handleWalletConnect = () => {
     if (openConnectModal) {
@@ -314,8 +329,12 @@ function DashboardPageContent() {
       {/* Create Game Modal */}
       <CreateGameModal
         isOpen={showCreateGame}
-        onClose={() => setShowCreateGame(false)}
+        onClose={() => {
+          setShowCreateGame(false);
+          setMatchmakingAutoOpen(null);
+        }}
         onRequestWalletConnect={handleWalletConnect}
+        matchmakingAutoOpen={matchmakingAutoOpen}
       />
     </div>
   );

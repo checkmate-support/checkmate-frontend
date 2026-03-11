@@ -20,9 +20,13 @@ interface CreateGameModalProps {
   isOpen: boolean;
   onClose: () => void;
   onRequestWalletConnect?: () => void;
+  matchmakingAutoOpen?: {
+    entryFee: number;
+    timeControl: string;
+  } | null;
 }
 
-export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: CreateGameModalProps) {
+export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, matchmakingAutoOpen }: CreateGameModalProps) {
   const router = useRouter();
   const { isConnected, address } = useAccount();
   const { escrow, wallet, refetchEscrow } = useBalance();
@@ -110,6 +114,20 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect }: Cre
       setShowWalletWarning(false);
     }
   }, [isConnected, showWalletWarning]);
+
+  // Auto-open matchmaking modal if user was in queue before page reload
+  useEffect(() => {
+    if (matchmakingAutoOpen && isOpen) {
+      console.log('Auto-opening matchmaking with params:', matchmakingAutoOpen);
+      // Set the game parameters from the persisted state
+      setTimeControl(matchmakingAutoOpen.timeControl);
+      setEntryFee(matchmakingAutoOpen.entryFee);
+      setGameType('PVP');
+      setGameMode(matchmakingAutoOpen.entryFee > 0 ? 'PAID' : 'FREE');
+      // Show matchmaking modal immediately
+      setShowMatchmaking(true);
+    }
+  }, [matchmakingAutoOpen, isOpen]);
 
   // Handle PAID button click - check wallet connection first
   const handlePaidModeClick = () => {

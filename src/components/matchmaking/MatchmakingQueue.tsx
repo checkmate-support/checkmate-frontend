@@ -66,6 +66,9 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       console.log('Match found!', data);
       setIsSearching(false);
 
+      // Clear matchmaking state from localStorage
+      localStorage.removeItem('matchmaking');
+
       // Navigate to the game
       setTimeout(() => {
         routerRef.current.push(`/game/${data.gameId}`);
@@ -75,6 +78,10 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
     newSocket.on('matchmakingTimeout', (data: MatchmakingTimeoutEvent) => {
       console.log('Matchmaking timeout:', data);
       setIsSearching(false);
+
+      // Clear matchmaking state from localStorage
+      localStorage.removeItem('matchmaking');
+
       alert(`No match found after ${data.retriesAttempted} attempts. Please try again.`);
       onCancelRef.current();
     });
@@ -111,6 +118,14 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
           } else {
             console.log('Successfully joined matchmaking queue');
           }
+
+          // Save matchmaking state to localStorage for persistence across page reloads
+          localStorage.setItem('matchmaking', JSON.stringify({
+            isSearching: true,
+            entryFee,
+            timeControl,
+            joinedAt: Date.now(),
+          }));
         })
         .catch(error => {
           console.error('Failed to join matchmaking queue:', error);
@@ -131,6 +146,10 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
         if (!status.inQueue && isSearching) {
           console.warn('User removed from queue without notification');
           setIsSearching(false);
+
+          // Clear matchmaking state from localStorage
+          localStorage.removeItem('matchmaking');
+
           alert('You were removed from the matchmaking queue. Please try again.');
           onCancelRef.current();
           return;
@@ -156,9 +175,17 @@ export function MatchmakingQueue({ userId, entryFee, timeControl, onCancel }: Ma
       if (socket) {
         socket.disconnect();
       }
+
+      // Clear matchmaking state from localStorage
+      localStorage.removeItem('matchmaking');
+
       onCancel();
     } catch (error) {
       console.error('Failed to leave queue:', error);
+
+      // Clear matchmaking state even if API call fails
+      localStorage.removeItem('matchmaking');
+
       onCancel(); // Still close modal even if API call fails
     }
   };
