@@ -11,8 +11,12 @@ const apiClient = axios.create({
 export const setAccessToken = (token: string | null) => {
   if (typeof window !== 'undefined') {
     if (token) {
+      // Store in both localStorage (persistent) and memory (performance)
+      localStorage.setItem('accessToken', token);
       window.__ACCESS_TOKEN__ = token;
     } else {
+      // Clear both storages
+      localStorage.removeItem('accessToken');
       delete window.__ACCESS_TOKEN__;
     }
   }
@@ -20,6 +24,14 @@ export const setAccessToken = (token: string | null) => {
 
 export const getAccessToken = () => {
   if (typeof window !== 'undefined') {
+    // Check memory first (fast), then fallback to localStorage (persistent)
+    if (!window.__ACCESS_TOKEN__) {
+      const stored = localStorage.getItem('accessToken');
+      if (stored) {
+        // Restore to memory cache for subsequent calls
+        window.__ACCESS_TOKEN__ = stored;
+      }
+    }
     return window.__ACCESS_TOKEN__ || null;
   }
   return null;
