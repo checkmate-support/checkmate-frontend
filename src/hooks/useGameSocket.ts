@@ -181,7 +181,12 @@ export function useGameSocket({
     newSocket.on('aiMoveCompleted', (data: { gameId: string; state: GameState; aiMove: Move }) => {
       console.log('🤖 AI move completed:', data);
       setIsAiThinking(false);
-      setGameState(data.state);
+      // Preserve current timer values (live updates during AI thinking)
+      setGameState((prev) => ({
+        ...data.state,
+        whiteTime: prev?.whiteTime ?? data.state.whiteTime,
+        blackTime: prev?.blackTime ?? data.state.blackTime,
+      }));
       onGameUpdate?.(data.state);
     });
 

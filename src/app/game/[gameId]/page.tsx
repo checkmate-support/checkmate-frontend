@@ -406,12 +406,12 @@ export default function GamePage() {
                       disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
                     />
 
-                    {/* AI Thinking Overlay */}
+                    {/* AI Thinking Indicator - Small badge, non-intrusive */}
                     {isAiThinking && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-lg pointer-events-none z-10">
-                        <div className="bg-zinc-800 px-6 py-4 rounded-lg shadow-xl flex items-center gap-3">
-                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                          <span className="text-white font-medium">AI is thinking...</span>
+                      <div className="absolute left-3 top-3 z-10 rounded-lg bg-blue-600/95 px-3 py-1.5 shadow-lg pointer-events-none">
+                        <div className="flex items-center gap-2">
+                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                          <span className="text-white text-xs font-medium">AI thinking...</span>
                         </div>
                       </div>
                     )}
