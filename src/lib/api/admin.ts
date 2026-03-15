@@ -56,6 +56,7 @@ export interface UsersResponse {
 
 export interface GamesResponse {
   games: Game[];
+  currentNetwork: 'base' | 'base-sepolia';
   pagination: Pagination;
 }
 

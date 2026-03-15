@@ -16,6 +16,7 @@ import { adminApi, Game, GameStats } from '@/lib/api/admin';
 
 export default function AdminGamesPage() {
   const [games, setGames] = useState<Game[]>([]);
+  const [currentNetwork, setCurrentNetwork] = useState<'base' | 'base-sepolia'>('base-sepolia');
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'ALL' | 'FREE' | 'PAID'>('ALL');
@@ -53,6 +54,7 @@ export default function AdminGamesPage() {
         if (!isMounted) return;
 
         setGames(response.games);
+        setCurrentNetwork(response.currentNetwork);
       } catch (error) {
         console.error('Failed to fetch games:', error);
       } finally {
@@ -217,6 +219,7 @@ export default function AdminGamesPage() {
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Players</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Result</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Mode</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Network</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Prize Pool</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Platform Fee</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Date</th>
@@ -225,13 +228,13 @@ export default function AdminGamesPage() {
             <tbody className="divide-y divide-white-20">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
                     Loading games...
                   </td>
                 </tr>
               ) : games.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
                     No games found
                   </td>
                 </tr>
@@ -284,6 +287,17 @@ export default function AdminGamesPage() {
                           <span className="text-xs text-green-500">Fee Exempt</span>
                         )}
                       </div>
+                    </td>
+
+                    {/* Network */}
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center w-fit px-2 py-1 rounded-full text-xs font-semibold ${
+                        currentNetwork === 'base'
+                          ? 'bg-green-500/10 text-green-500'
+                          : 'bg-yellow-500/10 text-yellow-500'
+                      }`}>
+                        {currentNetwork === 'base' ? 'Mainnet' : 'Testnet'}
+                      </span>
                     </td>
 
                     {/* Prize Pool */}
@@ -393,6 +407,18 @@ export default function AdminGamesPage() {
                     <span className="text-xs text-green-500">Fee Exempt</span>
                   )}
                 </div>
+              </div>
+
+              {/* Network */}
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
+                <span className="text-sm text-white-60">Network</span>
+                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${
+                  currentNetwork === 'base'
+                    ? 'bg-green-500/10 text-green-500'
+                    : 'bg-yellow-500/10 text-yellow-500'
+                }`}>
+                  {currentNetwork === 'base' ? 'Mainnet' : 'Testnet'}
+                </span>
               </div>
 
               {/* Prize Pool */}
