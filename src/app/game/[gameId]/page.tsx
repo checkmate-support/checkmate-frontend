@@ -42,6 +42,7 @@ export default function GamePage() {
   const {
     isConnected,
     gameState,
+    isAiThinking,
     makeMove,
     resign,
     offerDraw,
@@ -388,21 +389,33 @@ export default function GamePage() {
             {/* Chess Board Container */}
             <div className="flex items-center justify-center p-2 md:p-4 lg:bg-zinc-950 overflow-hidden flex-1 min-h-0 transition-all duration-300">
               <div
-                className="w-full aspect-square mx-auto"
+                className="w-full aspect-square mx-auto relative"
                 style={{
                   maxWidth: 'min(100%, calc(100vw - 1rem), calc(100dvh - 16rem))',
                   maxHeight: 'min(100%, calc(100vw - 1rem), calc(100dvh - 16rem))'
                 }}
               >
                 {gameState ? (
-                  <ChessBoard
-                    key={`board-${gameId}-${playerColor}`}
-                    fen={gameState.fen}
-                    onMove={makeMove}
-                    orientation={playerColor}
-                    isPlayerTurn={isPlayerTurn}
-                    disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
-                  />
+                  <>
+                    <ChessBoard
+                      key={`board-${gameId}-${playerColor}`}
+                      fen={gameState.fen}
+                      onMove={makeMove}
+                      orientation={playerColor}
+                      isPlayerTurn={isPlayerTurn}
+                      disabled={gameState.status !== 'IN_PROGRESS' || isResigning}
+                    />
+
+                    {/* AI Thinking Overlay */}
+                    {isAiThinking && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-lg pointer-events-none z-10">
+                        <div className="bg-zinc-800 px-6 py-4 rounded-lg shadow-xl flex items-center gap-3">
+                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                          <span className="text-white font-medium">AI is thinking...</span>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <div className="w-full aspect-square bg-zinc-900 flex items-center justify-center rounded-lg">
                     <p className="text-gray-500">Loading game...</p>

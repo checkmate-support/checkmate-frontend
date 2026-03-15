@@ -62,6 +62,7 @@ export function useGameSocket({
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [gameState, setGameState] = useState<GameState | null>(null);
+  const [isAiThinking, setIsAiThinking] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const resignInProgressRef = useRef(false);
 
@@ -171,6 +172,25 @@ export function useGameSocket({
       );
     });
 
+    // AI move events
+    newSocket.on('aiMoveStarted', (data: { gameId: string }) => {
+      console.log('🤖 AI thinking started:', data);
+      setIsAiThinking(true);
+    });
+
+    newSocket.on('aiMoveCompleted', (data: { gameId: string; state: GameState; aiMove: Move }) => {
+      console.log('🤖 AI move completed:', data);
+      setIsAiThinking(false);
+      setGameState(data.state);
+      onGameUpdate?.(data.state);
+    });
+
+    newSocket.on('aiMoveError', (data: { gameId: string; error: string }) => {
+      console.error('🤖 AI move error:', data);
+      setIsAiThinking(false);
+      onError?.(data.error);
+    });
+
     // Cleanup
     return () => {
       if (gameId) {
@@ -267,6 +287,7 @@ export function useGameSocket({
     socket,
     isConnected,
     gameState,
+    isAiThinking,
     makeMove,
     resign,
     offerDraw,
