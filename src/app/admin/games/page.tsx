@@ -21,6 +21,10 @@ export default function AdminGamesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'ALL' | 'FREE' | 'PAID'>('ALL');
   const [filterResult, setFilterResult] = useState<'ALL' | 'COMPLETED' | 'DRAW'>('ALL');
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [gameToDelete, setGameToDelete] = useState<string | null>(null);
+  const [deleteReason, setDeleteReason] = useState('');
 
   const [stats, setStats] = useState<GameStats>({
     totalGames: 0,
@@ -47,6 +51,7 @@ export default function AdminGamesPage() {
           mode: filterMode !== 'ALL' ? filterMode : undefined,
           status: statusFilter as 'COMPLETED' | 'IN_PROGRESS' | 'CANCELLED' | undefined,
           result: resultFilter,
+          includeDeleted: includeDeleted || undefined,
           page: 1,
           limit: 50,
         });
@@ -82,7 +87,7 @@ export default function AdminGamesPage() {
     return () => {
       isMounted = false;
     };
-  }, [searchQuery, filterMode, filterResult]);
+  }, [searchQuery, filterMode, filterResult, includeDeleted]);
 
 
   const getResultColor = (result: string | null) => {
@@ -113,6 +118,57 @@ export default function AdminGamesPage() {
         return 'Stalemate';
       default:
         return result;
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!gameToDelete) return;
+
+    try {
+      await adminApi.softDeleteGame(gameToDelete, {
+        reason: deleteReason || undefined,
+      });
+
+      // Refresh games list
+      const response = await adminApi.getGames({
+        search: searchQuery || undefined,
+        mode: filterMode !== 'ALL' ? filterMode : undefined,
+        status: filterResult !== 'ALL' ? filterResult as any : undefined,
+        result: filterResult === 'DRAW' ? 'DRAW' : undefined,
+        includeDeleted: includeDeleted || undefined,
+        page: 1,
+        limit: 50,
+      });
+
+      setGames(response.games);
+      setDeleteModalOpen(false);
+      setGameToDelete(null);
+      setDeleteReason('');
+    } catch (error) {
+      console.error('Failed to delete game:', error);
+      alert('Failed to delete game');
+    }
+  };
+
+  const handleRestore = async (gameId: string) => {
+    try {
+      await adminApi.restoreGame(gameId);
+
+      // Refresh games list
+      const response = await adminApi.getGames({
+        search: searchQuery || undefined,
+        mode: filterMode !== 'ALL' ? filterMode : undefined,
+        status: filterResult !== 'ALL' ? filterResult as any : undefined,
+        result: filterResult === 'DRAW' ? 'DRAW' : undefined,
+        includeDeleted: includeDeleted || undefined,
+        page: 1,
+        limit: 50,
+      });
+
+      setGames(response.games);
+    } catch (error) {
+      console.error('Failed to restore game:', error);
+      alert('Failed to restore game');
     }
   };
 
@@ -173,7 +229,7 @@ export default function AdminGamesPage() {
 
       {/* Filters */}
       <div className="bg-zinc-900 border border-white-20 rounded-xl p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white-60" />
@@ -208,6 +264,20 @@ export default function AdminGamesPage() {
             <option value="DRAW">Draws Only</option>
           </select>
         </div>
+
+        {/* Show Deleted Games Toggle */}
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="includeDeleted"
+            checked={includeDeleted}
+            onChange={(e) => setIncludeDeleted(e.target.checked)}
+            className="w-4 h-4 rounded border-white-20 bg-zinc-800 text-gold-accent focus:ring-gold-accent focus:ring-offset-zinc-900"
+          />
+          <label htmlFor="includeDeleted" className="text-sm text-white-60 cursor-pointer">
+            Show deleted games
+          </label>
+        </div>
       </div>
 
       {/* Games Table - Desktop */}
@@ -223,18 +293,19 @@ export default function AdminGamesPage() {
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Prize Pool</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Platform Fee</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Date</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-white-primary">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white-20">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={8} className="px-6 py-12 text-center text-white-60">
                     Loading games...
                   </td>
                 </tr>
               ) : games.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-white-60">
+                  <td colSpan={8} className="px-6 py-12 text-center text-white-60">
                     No games found
                   </td>
                 </tr>
@@ -338,6 +409,36 @@ export default function AdminGamesPage() {
                       <p className="text-xs text-white-60 mt-1">
                         {game.timeControl}
                       </p>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-6 py-4">
+                      {game.deleted ? (
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-500">
+                            Deleted
+                          </span>
+                          {game.deletedReason && (
+                            <p className="text-xs text-white-60">{game.deletedReason}</p>
+                          )}
+                          <button
+                            onClick={() => handleRestore(game.id)}
+                            className="block text-xs text-blue-400 hover:text-blue-300"
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setGameToDelete(game.id);
+                            setDeleteModalOpen(true);
+                          }}
+                          className="text-xs text-red-400 hover:text-red-300"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
 
                   </motion.tr>
@@ -453,7 +554,7 @@ export default function AdminGamesPage() {
               </div>
 
               {/* Date */}
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between py-2 border-b border-white-10">
                 <span className="text-sm text-white-60">Date</span>
                 <div className="text-right">
                   <div className="flex items-center gap-2 justify-end">
@@ -467,10 +568,83 @@ export default function AdminGamesPage() {
                   </p>
                 </div>
               </div>
+
+              {/* Actions */}
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-white-60">Actions</span>
+                {game.deleted ? (
+                  <div className="text-right space-y-1">
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-500">
+                      Deleted
+                    </span>
+                    {game.deletedReason && (
+                      <p className="text-xs text-white-60">{game.deletedReason}</p>
+                    )}
+                    <button
+                      onClick={() => handleRestore(game.id)}
+                      className="block text-xs text-blue-400 hover:text-blue-300"
+                    >
+                      Restore
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setGameToDelete(game.id);
+                      setDeleteModalOpen(true);
+                    }}
+                    className="text-xs text-red-400 hover:text-red-300"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
             </motion.div>
           ))
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-zinc-900 border border-white-20 rounded-xl p-6 max-w-md w-full">
+            <h3 className="text-lg font-bold text-white-primary mb-4">Delete Game</h3>
+            <p className="text-sm text-white-60 mb-4">
+              Are you sure you want to delete this game? This action can be undone later by restoring the game.
+            </p>
+            <div className="mb-4">
+              <label className="block text-sm text-white-60 mb-2">
+                Reason for deletion (optional)
+              </label>
+              <textarea
+                value={deleteReason}
+                onChange={(e) => setDeleteReason(e.target.value)}
+                placeholder="Enter reason..."
+                className="w-full px-3 py-2 bg-zinc-800 border border-white-20 rounded-lg text-white-primary placeholder:text-white-60 focus:outline-none focus:border-gold-accent"
+                rows={3}
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setDeleteModalOpen(false);
+                  setGameToDelete(null);
+                  setDeleteReason('');
+                }}
+                className="flex-1 px-4 py-2 bg-zinc-800 border border-white-20 rounded-lg text-white-primary hover:bg-zinc-700 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="flex-1 px-4 py-2 bg-red-500 rounded-lg text-white font-semibold hover:bg-red-600 transition-colors"
+              >
+                Delete Game
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

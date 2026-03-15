@@ -40,6 +40,13 @@ export interface Game {
   createdAt: string;
   endedAt: string | null;
   status: 'WAITING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  deleted: boolean;
+  deletedAt: string | null;
+  deletedBy: string | null;
+  deletedReason: string | null;
+  deletedByUser?: {
+    username: string;
+  } | null;
 }
 
 export interface Pagination {
@@ -123,6 +130,16 @@ export interface QueryGamesParams {
   status?: 'ALL' | 'COMPLETED' | 'IN_PROGRESS' | 'CANCELLED';
   page?: number;
   limit?: number;
+  includeDeleted?: boolean;
+}
+
+export interface SoftDeleteGameRequest {
+  reason?: string;
+}
+
+export interface SoftDeleteGameResponse {
+  success: boolean;
+  message: string;
 }
 
 export const adminApi = {
@@ -234,6 +251,22 @@ export const adminApi = {
     const response = await api.get('/admin/blockchain/top-users', {
       params: { limit },
     });
+    return response.data;
+  },
+
+  // Game Soft Delete
+  async softDeleteGame(
+    gameId: string,
+    data?: SoftDeleteGameRequest
+  ): Promise<SoftDeleteGameResponse> {
+    const response = await api.delete(`/admin/games/${gameId}`, {
+      data,
+    });
+    return response.data;
+  },
+
+  async restoreGame(gameId: string): Promise<SoftDeleteGameResponse> {
+    const response = await api.patch(`/admin/games/${gameId}/restore`);
     return response.data;
   },
 };
