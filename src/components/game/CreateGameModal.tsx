@@ -66,6 +66,13 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
   const needsPayment =
     gameMode === 'PAID' && entryFee > 0 && escrowBalanceNum < entryFee;
 
+  // Calculate how much additional deposit is needed (considering existing escrow balance)
+  const requiredDepositAmount = needsPayment
+    ? Math.max(0, entryFee - escrowBalanceNum)
+    : 0;
+  const walletBalanceNum = parseFloat(wallet.usdc || '0');
+  const hasInsufficientWallet = needsPayment && walletBalanceNum < requiredDepositAmount;
+
   const createGameMutation = useMutation({
     mutationFn: async (data: CreateGameDto) => {
       const game = await gameApi.createGame(data);
@@ -165,7 +172,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
         }
         try {
           setPendingGameData(data);
-          await deposit(entryFee.toString());
+          await deposit(requiredDepositAmount.toString());
         } catch (error) {
           console.error('Payment failed:', error);
           setPendingGameData(null);
@@ -193,7 +200,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
             timeControl,
             entryFee: entryFee,
           });
-          await deposit(entryFee.toString());
+          await deposit(requiredDepositAmount.toString());
           // Matchmaking will be triggered by useEffect after deposit
         } catch (error) {
           console.error('Payment failed:', error);
@@ -399,14 +406,15 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
                           Payment Required
                         </p>
                         <p className="text-white-80 text-xs">
-                          You'll need to approve and deposit {entryFee} USDC to escrow to create
-                          this paid game. Click "Pay & Create Game" to continue.
+                          You'll need to approve and deposit {requiredDepositAmount.toFixed(2)} USDC to escrow
+                          {escrowBalanceNum > 0 && ` (you already have ${escrowBalanceNum.toFixed(2)} USDC in escrow)`}.
+                          Click "Pay & Create Game" to continue.
                         </p>
                       </motion.div>
                     )}
 
                     {/* Wallet USDC Balance Warning */}
-                    {needsPayment && isConnected && parseFloat(wallet.usdc || '0') < entryFee && (
+                    {hasInsufficientWallet && (
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -416,7 +424,8 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
                           Insufficient Wallet USDC
                         </p>
                         <p className="text-white-80 text-xs">
-                          You need {entryFee} USDC in your wallet to deposit. Your current wallet balance: {wallet.usdc || '0'} USDC
+                          You need {requiredDepositAmount.toFixed(2)} USDC in your wallet to deposit.
+                          Your current wallet balance: {wallet.usdc || '0'} USDC
                         </p>
                       </motion.div>
                     )}
@@ -566,7 +575,7 @@ export function CreateGameModal({ isOpen, onClose, onRequestWalletConnect, match
                     disabled={
                       createGameMutation.isPending ||
                       isDepositPending ||
-                      (needsPayment && parseFloat(wallet.usdc || '0') < entryFee)
+                      hasInsufficientWallet
                     }
                     className="flex-1 px-6 py-4 bg-[#C9934A] hover:bg-[#C9934A]/90 text-black font-bold text-lg rounded-3xl uppercase transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
