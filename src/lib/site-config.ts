@@ -11,7 +11,7 @@ export const SITE_CONFIG = {
 
   social: {
     instagram: 'https://www.instagram.com/checkmatearena',
-    tiktok: 'https://www.tiktok.com/@checkmatearena',
+    tiktok: 'https://www.tiktok.com/@checkmate.arena?_r=1&_t=ZT-94owNBaQKC5',
     x: 'https://x.com/checkmate_arena',
   },
 
